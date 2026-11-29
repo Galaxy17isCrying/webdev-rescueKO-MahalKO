@@ -4,6 +4,7 @@ import api, { API_ORIGIN } from "../services/api";
 import MapView from "../components/MapView";
 import { geocodePlace, findHealthcare } from "../services/places";
 import { useLanguage } from "../i18n/LanguageContext";
+import { applyDocumentTheme } from "../theme";
 import AdminDashboardCharts from "../components/AdminDashboardCharts";
 import { AdminActivityPanel, AdminAuditLog, AdminTriageQueue, AnnouncementPreview, AnnouncementsWorkspace, PasswordResetWorkspace, ReliefRequestIntake, ReliefRequestsWorkspace, SupportResponsesWorkspace, SupportWorkspace } from "./AdminWorkflows";
 import TyphoonHistoryWorkspace from "../components/TyphoonHistoryWorkspace";
@@ -590,7 +591,7 @@ function ProfileWorkspace({user,onUserUpdate,onNavigate}){
 function SettingsWorkspace({user}){
  const {t,language:uiLanguage,setLanguage:setUiLanguage}=useLanguage();
  const [activeTab,setActiveTab]=useState("security");
- const [theme,setTheme]=useState(localStorage.getItem("resq_theme")||"system");
+ const [theme,setTheme]=useState(localStorage.getItem("resq_theme")||"light");
  const [readableMode,setReadableMode]=useState(localStorage.getItem("resq_readable_mode")==="true");
  const [language,setLanguage]=useState(uiLanguage);
  const [profile,setProfile]=useState({fullName:user?.fullName||"",email:user?.email||"",phone:user?.phone||"",address:user?.address||""});
@@ -612,7 +613,10 @@ function SettingsWorkspace({user}){
    if(!active)return;
    const account=r.data.user;
    setProfile({fullName:account.fullName||"",email:account.email||"",phone:account.phone||"",address:account.address||""});
-   setTheme(account.theme||localStorage.getItem("resq_theme")||"system");
+   const accountTheme=account.theme||localStorage.getItem("resq_theme")||"light";
+   setTheme(accountTheme);
+   localStorage.setItem("resq_theme",accountTheme);
+   applyDocumentTheme(accountTheme);
    const accountLanguage=account.language||localStorage.getItem("resq_language")||"en";
    setLanguage(accountLanguage);
    setUiLanguage(accountLanguage);
@@ -625,8 +629,7 @@ function SettingsWorkspace({user}){
 
  function applyTheme(value){
   setTheme(value);localStorage.setItem("resq_theme",value);
-  const resolved=value==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):value;
-  document.documentElement.dataset.theme=resolved;
+  applyDocumentTheme(value);
  }
  function applyReadableMode(value){
   setReadableMode(value);

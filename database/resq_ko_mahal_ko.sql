@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
  suspended_at TIMESTAMP NULL,
  suspension_reason VARCHAR(255) NULL,
   profile_picture VARCHAR(255) NULL,
-  theme ENUM('light','dark','system') NOT NULL DEFAULT 'system',
+  theme ENUM('light','dark','system') NOT NULL DEFAULT 'light',
   language ENUM('en','fil','ceb') NOT NULL DEFAULT 'en',
   notification_preferences JSON NULL,
   account_visible BOOLEAN NOT NULL DEFAULT TRUE,
@@ -198,7 +198,7 @@ BEGIN
         ALTER TABLE users ADD COLUMN allergies TEXT NULL;
     END IF;
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'theme') THEN
-        ALTER TABLE users ADD COLUMN theme ENUM('light','dark','system') NOT NULL DEFAULT 'system';
+        ALTER TABLE users ADD COLUMN theme ENUM('light','dark','system') NOT NULL DEFAULT 'light';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'users' AND column_name = 'language') THEN
         ALTER TABLE users ADD COLUMN language ENUM('en','fil','ceb') NOT NULL DEFAULT 'en';

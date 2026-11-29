@@ -7,6 +7,7 @@ import AIChatWidget from "./components/AIChatWidget";
 import SafetyAlerts from "./components/SafetyAlerts";
 import RescueScene from "./components/RescueScene";
 import { useLanguage } from "./i18n/LanguageContext";
+import { applyDocumentTheme } from "./theme";
 import "./App.css";
 
 const FeatureWorkspace=lazy(()=>import("./features/FeatureWorkspace"));
@@ -36,7 +37,7 @@ function Home(){
  return <main className="landing-page" ref={homeRef}>
  <section className="landing-hero" aria-labelledby="landing-title">
   <div className="landing-copy" data-reveal="left"><div className="landing-eyebrow"><ShieldCheck size={16}/> {t("COMMUNITY CARE & SAFETY")}</div><h1 id="landing-title">{t("Ready together.")}<br/><span>{t("Safer together.")}</span></h1><p>{t("Find community healthcare, emergency support, and disaster-preparedness information in one place.")}</p><div className="landing-actions"><Link to="/login" className="landing-button landing-button-login"><LogIn size={17}/> {t("Login")}</Link><Link to="/register" className="landing-button landing-button-signup"><UserPlus size={17}/> {t("Sign up")}</Link></div><p className="landing-emergency-note"><PhoneCall size={15}/> {t("For a life-threatening emergency in the Philippines, call")} <strong>911</strong>.</p><Link className="admin-link" to="/admin/login">{t("Administrator? Open the admin portal")}</Link></div>
-  <div className="landing-art" data-reveal="right"><RescueScene className="rescue-scene landing-scene"/><div className="landing-art-tag landing-art-tag-top"><Siren size={16}/> {t("Safety alerts")}</div><div className="landing-art-tag landing-art-tag-bottom"><Backpack size={16}/> {t("Be prepared")}</div></div>
+  <div className="landing-art" data-reveal="right"><RescueScene className="rescue-scene landing-scene" preserveAspectRatio="xMidYMid slice"/><div className="landing-art-tag landing-art-tag-top"><Siren size={16}/> {t("Safety alerts")}</div><div className="landing-art-tag landing-art-tag-bottom"><Backpack size={16}/> {t("Be prepared")}</div></div>
  </section>
  <section className="landing-reminders" id="reminders" aria-labelledby="reminders-title"><div className="landing-section-heading" data-reveal="up"><span className="landing-eyebrow">{t("A FEW THINGS TO REMEMBER")}</span><h2 id="reminders-title">{t("Small steps can make a big difference.")}</h2><p>{t("Keep these practical reminders in mind and follow instructions from local authorities.")}</p></div><div className="reminder-grid"><article className="reminder-card reminder-emergency" data-reveal="up"><span className="reminder-icon"><PhoneCall size={21}/></span><h3>{t("Know how to get help")}</h3><p>{t("For a life-threatening emergency in the Philippines, call 911. Share your location and follow the responder’s instructions.")}</p></article><article className="reminder-card" data-reveal="up"><span className="reminder-icon"><CloudSun size={21}/></span><h3>{t("Check trusted updates")}</h3><p>{t("Monitor official PAGASA bulletins and your local government’s advisories before and during severe weather.")}</p><a href="https://www.pagasa.dost.gov.ph/" target="_blank" rel="noreferrer">{t("Visit PAGASA")}</a></article><article className="reminder-card" data-reveal="up"><span className="reminder-icon"><Backpack size={21}/></span><h3>{t("Prepare essentials")}</h3><p>{t("Keep water, needed medicines, copies of important contacts, a flashlight, and a charged power bank where you can reach them.")}</p></article></div></section>
  <section className="landing-about" id="about" aria-labelledby="about-title">
@@ -66,7 +67,70 @@ function AuthPage({mode,onLogin}){
  try{if(register){const r=await api.post("/auth/register",form);setMessage(r.data.message);setTimeout(()=>navigate("/login"),900);}
  else{const r=await api.post(admin?"/auth/admin/login":"/auth/login",{email:form.email,password:form.password});onLogin(r.data.token,r.data.user);navigate(r.data.user.role==="admin"||r.data.user.role==="employee"?"/admin":"/dashboard");}}
  catch(e){setError(e.response?.data?.message||"Unable to connect to backend.");}finally{setLoading(false);}}
- return <main className="auth-layout"><section className="auth-info"><div className="auth-scene-wrap"><RescueScene className="rescue-scene auth-scene"/><div className="auth-scene-overlay"><span className="auth-logo"><HeartPulse size={31}/></span><span className="auth-scene-caption">{t("Safer together.")}</span></div></div><h1>{register?t("Join our community."):admin?t("Administrator portal."):t("Welcome back.")}</h1><p>{t("Healthcare assistance, disaster preparedness, and community support.")}</p><div className="studio-credit auth-credit"><span>{t("Created by")}</span><strong>GalaxyLOVESrice STUDIO</strong><span>{t("Main developer")}</span><strong>Kent Michael Leoj Malinao</strong></div></section><section className="auth-card"><Link className="auth-back" to="/"><ArrowLeft size={17}/>{t("Back to home")}</Link><h2>{register?t("Create user account"):admin?t("Admin log in"):t("User log in")}</h2><p className="form-subtitle">{t("Enter your account details.")}</p>{error&&<div className="alert error" role="alert">{t(error)}</div>}{message&&<div className="alert success" role="status">{t(message)}</div>}<form onSubmit={submit}>{register&&<><label htmlFor="auth-full-name">{t("Full name")}</label><input id="auth-full-name" name="fullName" autoComplete="name" value={form.fullName} onChange={update} required/><label htmlFor="auth-phone">{t("Phone number")}</label><input id="auth-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update} required/><label htmlFor="auth-address">{t("Address / Municipality")}</label><input id="auth-address" name="address" autoComplete="address-level2" value={form.address} onChange={update} required/></>}<label htmlFor="auth-email">{t("Email address")}</label><input id="auth-email" type="email" name="email" autoComplete="email" value={form.email} onChange={update} required/><label htmlFor="auth-password">{t("Password")}</label><div className="password-input-wrap"><input id="auth-password" type={showPassword?"text":"password"} name="password" autoComplete={register?"new-password":"current-password"} value={form.password} onChange={update} minLength="8" required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?t("Hide password"):t("Show password")} aria-pressed={showPassword}>{showPassword?<EyeOff size={19}/>:<Eye size={19}/>}</button></div><button className="primary-button submit-button" disabled={loading}>{loading?t("Please wait..."):register?t("Create account"):t("Log in")}</button></form><p className="switch-auth">{register?t("Already have an account? "):t("Need an account? ")}<Link to={register?"/login":"/register"}>{register?t("Log in"):t("Sign up")}</Link></p></section></main>;
+ return (
+  <main className="auth-layout" aria-busy={loading}>
+   <section className="auth-info">
+    <div className="auth-scene-wrap">
+     <img className="rescue-scene auth-scene" src="/images/rescue-community-pixel-art.png" alt={t("A rescue worker and dog looking across a city at sunset.")}/>
+     <div className="auth-scene-overlay"><span className="auth-logo"><HeartPulse size={31}/></span></div>
+    </div>
+    <h1>{register?t("Join our community."):admin?t("Administrator portal."):t("Welcome back.")}</h1>
+    <p>{t("Healthcare assistance, disaster preparedness, and community support.")}</p>
+    <div className="studio-credit auth-credit">
+     <span>{t("Created by")}</span><strong>GalaxyLOVESrice STUDIO</strong>
+     <span>{t("Main developer")}</span><strong>Kent Michael Leoj Malinao</strong>
+    </div>
+   </section>
+   <section className="auth-card">
+    <Link className="auth-back" to="/"><ArrowLeft size={17}/>{t("Back to home")}</Link>
+    <h2>{register?t("Create user account"):admin?t("Admin log in"):t("User log in")}</h2>
+    <p className="form-subtitle">{t("Enter your account details.")}</p>
+    {error&&<div className="alert error" role="alert">{t(error)}</div>}
+    {message&&<div className="alert success" role="status">{t(message)}</div>}
+    <form onSubmit={submit}>
+     {register&&<>
+      <label htmlFor="auth-full-name">{t("Full name")}</label>
+      <input id="auth-full-name" name="fullName" autoComplete="name" value={form.fullName} onChange={update} required/>
+      <label htmlFor="auth-phone">{t("Phone number")}</label>
+      <input id="auth-phone" name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update} required/>
+      <label htmlFor="auth-address">{t("Address / Municipality")}</label>
+      <input id="auth-address" name="address" autoComplete="address-level2" value={form.address} onChange={update} required/>
+     </>}
+     <label htmlFor="auth-email">{t("Email address")}</label>
+     <input id="auth-email" type="email" name="email" autoComplete="email" value={form.email} onChange={update} required/>
+     <label htmlFor="auth-password">{t("Password")}</label>
+     <div className="password-input-wrap">
+      <input id="auth-password" type={showPassword?"text":"password"} name="password" autoComplete={register?"new-password":"current-password"} value={form.password} onChange={update} minLength="8" required/>
+      <button type="button" className="password-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword?t("Hide password"):t("Show password")} aria-pressed={showPassword}>
+       {showPassword?<EyeOff size={19}/>:<Eye size={19}/>}
+      </button>
+     </div>
+     <button className="primary-button submit-button" disabled={loading}>{loading?t("Please wait..."):register?t("Create account"):t("Log in")}</button>
+    </form>
+    <p className="switch-auth">
+     {register?t("Already have an account? "):t("Need an account? ")}
+     <Link to={register?"/login":"/register"}>{register?t("Log in"):t("Sign up")}</Link>
+    </p>
+   </section>
+   {loading&&<div className="auth-loading-overlay" role="status" aria-live="polite" aria-atomic="true">
+    <div className="auth-loading-card">
+     <div className="running-dog-track">
+      <svg className="running-dog" viewBox="0 0 64 40" aria-hidden="true">
+       <path className="running-dog-tail" d="M14 23 7 17 5 19l7 8"/>
+       <path className="running-dog-body" d="M13 25c1-7 7-11 17-11h8c5 0 8 3 10 7l7-1 5 3-5 4-8 1-3 5H18l-5-3z"/>
+       <path className="running-dog-ear" d="m43 16-2-6 6 3 3 6"/>
+       <circle className="running-dog-eye" cx="52" cy="21" r="1.2"/>
+       <path className="running-dog-leg running-dog-leg-back" d="m20 29-4 6 5 1"/>
+       <path className="running-dog-leg running-dog-leg-back-alt" d="m26 29 1 6 5 1"/>
+       <path className="running-dog-leg running-dog-leg-front" d="m40 29 4 5 5-1"/>
+       <path className="running-dog-leg running-dog-leg-front-alt" d="m46 28 1 7 4 1"/>
+      </svg>
+     </div>
+     <span>{t(register?"Creating your account...":"Signing in...")}</span>
+    </div>
+   </div>}
+  </main>
+ );
 }
 function Portal({admin,employee,user,active,setActive,open,setOpen}){
  const [stats,setStats]=useState(null),[error,setError]=useState("");
@@ -74,7 +138,7 @@ function Portal({admin,employee,user,active,setActive,open,setOpen}){
  const touchStart=useRef(null);
  const {setLanguage,t}=useLanguage();
  const swipeOrder=admin?["overview","users","support","password-resets","support-responses","audit-log","incidents","assistance","relief-requests","announcements","healthcare","warnings","evacuation","relief","weather","typhoons","profile"]:employee?["overview","support","password-resets","support-responses","incidents","assistance","relief-requests","profile"]:["overview","support","healthcare","warnings","weather","typhoons","incidents","evacuation","assistance","relief","announcements","profile"];
- useEffect(()=>{let mounted=true;api.get("/auth/me").then(response=>{if(mounted){setAccount(response.data.user);persistSafeUser(response.data.user);if(response.data.user.language)setLanguage(response.data.user.language);}}).catch(e=>{if(mounted)setError(e.response?.data?.message||"Unable to refresh your account profile.");});return()=>{mounted=false;};},[setLanguage]);
+ useEffect(()=>{let mounted=true;api.get("/auth/me").then(response=>{if(mounted){const profile=response.data.user;setAccount(profile);persistSafeUser(profile);if(profile.theme){localStorage.setItem("resq_theme",profile.theme);applyDocumentTheme(profile.theme);}if(profile.language)setLanguage(profile.language);}}).catch(e=>{if(mounted)setError(e.response?.data?.message||"Unable to refresh your account profile.");});return()=>{mounted=false;};},[setLanguage]);
  useEffect(()=>{if(!open)return undefined;function closeOnEscape(event){if(event.key==="Escape")setOpen(false);}window.addEventListener("keydown",closeOnEscape);return()=>window.removeEventListener("keydown",closeOnEscape);},[open]);
  function updateAccount(updated){const next={...account,...updated};setAccount(next);persistSafeUser(next);}
  function selectSection(id){setActive(id);setOpen(false);}
@@ -107,9 +171,8 @@ export default function App(){
  const [user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem("resq_user")||"null");}catch{return null;}});
  const [activeFeature,setActiveFeature]=useState("overview"),[navigationOpen,setNavigationOpen]=useState(false);
  useEffect(()=>{
-  const saved=localStorage.getItem("resq_theme")||"system";
-  const resolved=saved==="system"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):saved;
-  document.documentElement.dataset.theme=resolved;
+  const saved=localStorage.getItem("resq_theme")||"light";
+  applyDocumentTheme(saved);
   if(localStorage.getItem("resq_readable_mode")==="true")document.documentElement.dataset.readableMode="true";
   else delete document.documentElement.dataset.readableMode;
  },[]);

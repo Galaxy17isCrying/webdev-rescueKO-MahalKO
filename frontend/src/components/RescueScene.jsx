@@ -1,8 +1,9 @@
-export default function RescueScene({ className = "" }) {
+export default function RescueScene({ className = "", preserveAspectRatio }) {
   return (
     <svg
       className={className}
       viewBox="0 0 760 460"
+      preserveAspectRatio={preserveAspectRatio}
       aria-hidden="true"
       focusable="false"
     >

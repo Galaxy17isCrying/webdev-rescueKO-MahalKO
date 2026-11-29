@@ -23,6 +23,7 @@
    - In Railway MySQL service → click **Connect** → open **MySQL GUI** or use TablePlus/DBeaver
    - Connect with the credentials above
    - Run the file: `database/resq_ko_mahal_ko.sql`
+   - For an existing database, also run `database/migrations/20261129_light_theme_default.sql` to make Light the default for new accounts. This does not change saved theme choices.
 
 ---
 
