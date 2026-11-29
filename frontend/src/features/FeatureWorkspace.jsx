@@ -234,7 +234,8 @@ export default function FeatureWorkspace({feature,admin,employee,user,onNavigate
   catch(e){if(requestId===itemsRequest.current)setError(e.response?.data?.message||"Could not load records. Check your server and database.");}
   finally{if(requestId===itemsRequest.current)setLoading(false);}
  }
- useEffect(()=>{setRecordQuery("");setMapQuery("");setFacilityTypes([]);setPlaceSuggestions([]);setItems([]);setError("");if(config[feature])load("");return()=>{itemsRequest.current+=1;};},[feature]);
+ useEffect(()=>{setRecordQuery("");setMapQuery("");setFacilityTypes([]);setPlaceSuggestions([]);setItems([]);setError("");setNotice("");if(config[feature])load("");return()=>{itemsRequest.current+=1;};},[feature]);
+ useEffect(()=>{if(!notice)return;const timeout=window.setTimeout(()=>setNotice(""),6500);return()=>window.clearTimeout(timeout);},[notice]);
  useEffect(()=>{mapRequest.current+=1;routeRequest.current+=1;setOsmItems([]);setFocus(null);setMapStatus("");setMapBusy(false);setLocation(null);setLocationLabel("");setDestination(null);setDestinationQuery("");setDestinationLabel("");setDestinationSuggestions([]);setRouteRequested(false);setRouteInfo(null);setWeather(null);},[feature]);
  useEffect(()=>{if(user?.currentLocation)setForecastQuery(current=>current||user.currentLocation);},[user?.currentLocation]);
  function change(e){setForm({...form,[e.target.name]:e.target.value});}
@@ -452,7 +453,7 @@ export default function FeatureWorkspace({feature,admin,employee,user,onNavigate
  const listItems=feature==="healthcare"?[...filteredItems,...osmFiltered]:items;
  return <section className="workspace">
   <div className="workspace-heading"><div><h1>{t(c.title)}</h1><p>{feature==="healthcare"?t("Search a Philippine city, barangay, address or landmark, or use your current location. Choose the facility types to show. Results are from OpenStreetMap and ResQ records; call to confirm before traveling."):t("Information is shown from the connected ResQ database.")}</p></div><button className="secondary-button" onClick={load}><RefreshCw size={16}/> {t("Refresh")}</button></div>
-  {error&&<div className="alert error">{error}</div>}{notice&&<div className="alert success">{notice}</div>}
+  {error&&<div className="alert error" role="alert">{error}</div>}{notice&&<div className="success-toast" role="status" aria-live="polite"><span>{notice}</span><button type="button" className="success-toast-dismiss" onClick={()=>setNotice("")} aria-label={t("Dismiss notification")}><X size={17}/></button></div>}
   {feature==="relief"&&!isAdmin&&<ReliefRequestIntake/>}
   {feature==="incidents"||feature==="assistance"?<form className="record-form" onSubmit={submit}>
    <h3>{t(feature==="incidents"?"Submit an incident report":"Request emergency assistance")}</h3>
