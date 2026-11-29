@@ -16,6 +16,7 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
   const { t } = useLanguage();
   const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 800px)").matches);
   const [sidebarHidden, setSidebarHidden] = useState(() => localStorage.getItem("resq_sidebar_hidden") === "true");
+  const [failedProfilePicture, setFailedProfilePicture] = useState("");
   const groups = admin
     ? [
       ["Dashboard", [["overview", "Overview", LayoutDashboard]]],
@@ -75,8 +76,8 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
       <div className="sidebar-account">
         <button type="button" className={`sidebar-profile-button ${active === "profile" ? "active" : ""}`} onClick={() => select("profile")} aria-label={`${t("My profile")} ${user?.fullName || ""}`} title={t("My profile")} aria-current={active === "profile" ? "page" : undefined} tabIndex={hidden ? -1 : 0}>
           <span className="sidebar-avatar">
-            {user?.profilePicture
-              ? <img src={user.profilePicture.startsWith("http") ? user.profilePicture : `${API_ORIGIN}${user.profilePicture}`} alt="" />
+            {user?.profilePicture && failedProfilePicture !== user.profilePicture
+              ? <img src={user.profilePicture.startsWith("http") ? user.profilePicture : `${API_ORIGIN}${user.profilePicture}`} alt="" onError={() => setFailedProfilePicture(user.profilePicture)} />
               : initials(user?.fullName)}
           </span>
           <span className="sidebar-profile-copy"><b>{user?.fullName || t("My profile")}</b><small>{admin ? t("Administrator") : employee ? t("Employee") : t("Account & health details")}</small></span>
