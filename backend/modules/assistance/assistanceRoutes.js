@@ -10,13 +10,15 @@ router.get("/", async (req,res) => {
 });
 router.post("/", async (req,res) => {
  const {request_type,description,location,barangay,contact_number,urgency} = req.body;
+ const allowedRequestTypes=["Medical","Rescue","Relief Goods","Other"];
  if(!request_type || !description || !location) return res.status(400).json({message:"Request type, description, and location are required."});
+ if(!allowedRequestTypes.includes(request_type)) return res.status(400).json({message:"Choose a valid request type: Medical, Rescue, Relief Goods, or Other."});
  const allowedUrgencies=["Normal","Urgent","Life-threatening"];
  if(urgency&&!allowedUrgencies.includes(urgency)) return res.status(400).json({message:"Invalid urgency. Choose Normal, Urgent, or Life-threatening."});
  try {
   const [r] = await db.execute("INSERT INTO assistance_requests (user_id,request_type,description,location,barangay,contact_number,urgency,status) VALUES (?,?,?,?,?,?,?,'Pending')",[req.user.id,request_type,description,location,barangay || null,contact_number || null,urgency || "Normal"]);
   res.status(201).json({message:"Assistance request submitted.",id:r.insertId});
- } catch(e){res.status(500).json({message:"Unable to submit request."});}
+ } catch(e){console.error("Assistance request submission error:",e);res.status(500).json({message:"Unable to submit request. Please try again or contact support if it continues."});}
 });
 router.patch("/:id/status", verifyStaff, async(req,res)=>{
  const allowed=["Pending","Accepted","In Progress","Completed","Rejected"];

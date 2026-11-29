@@ -4,6 +4,7 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const verifyToken = require("../middleware/auth");
 const adminRoutes = require("../routes/admin");
+const assistanceRoutes = require("./assistance/assistanceRoutes");
 const announcementRoutes = require("./announcements/announcementRoutes");
 const reliefRequestRoutes = require("./relief/reliefRequestRoutes");
 
@@ -15,6 +16,7 @@ test("admin workflow routes enforce authentication, role, and input validation",
     const app = express();
     app.use(express.json());
     app.use("/api/admin", adminRoutes);
+    app.use("/api/assistance", verifyToken, assistanceRoutes);
     app.use("/api/relief-requests", verifyToken, reliefRequestRoutes);
     app.use("/api/announcements", announcementRoutes);
 
@@ -56,6 +58,14 @@ test("admin workflow routes enforce authentication, role, and input validation",
         body: JSON.stringify({}),
     });
     assert.equal(invalidReliefRequest.status, 400);
+
+    const invalidAssistanceType = await fetch(`${baseUrl}/api/assistance`, {
+        method: "POST",
+        headers: asUser,
+        body: JSON.stringify({ request_type: "a", description: "Test", location: "Test location", urgency: "Normal" }),
+    });
+    assert.equal(invalidAssistanceType.status, 400);
+    assert.match((await invalidAssistanceType.json()).message, /Choose a valid request type/);
 
     const userAnnouncement = await fetch(`${baseUrl}/api/announcements`, {
         method: "POST",
