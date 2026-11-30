@@ -1,3 +1,6 @@
+# WEBDEV PROJECT MADE BY: MALINAO, KENT
+
+
 # ResQ Ko, Mahal Ko
 
 A modular community healthcare assistance and disaster-response web application for Philippine communities. This project extends the supplied React/Express/MySQL starter rather than replacing its authentication foundation.
