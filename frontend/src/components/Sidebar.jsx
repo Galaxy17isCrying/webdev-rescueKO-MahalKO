@@ -66,12 +66,12 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
   return <>
     {open && <button type="button" className="sidebar-scrim" onClick={onToggle} aria-label={t("Close navigation menu")} />}
     <aside id="portal-navigation" className={`sidebar${open ? " open" : ""}${!mobile && sidebarHidden ? " is-hidden" : ""}`} aria-label={t("Main navigation")} aria-hidden={hidden}>
+      {!mobile && !sidebarHidden && <button type="button" className="sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={t("Hide sidebar")} aria-controls="portal-navigation-links" aria-expanded="true"><ChevronLeft size={17} aria-hidden="true" /></button>}
       <nav className="sidebar-menu" id="portal-navigation-links">
         {groups.map(([group, entries]) => (
           <section className="sidebar-group" key={group} aria-label={t(group)}>
-            {group === "Dashboard"
-              ? <div className="sidebar-dashboard-row">{entries.map(renderEntry)}{!mobile && !sidebarHidden && <button type="button" className="sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={t("Hide sidebar")} aria-controls="portal-navigation-links" aria-expanded="true"><ChevronLeft size={15} aria-hidden="true" /><span>{t("Hide")}</span></button>}</div>
-              : <><h2>{t(group)}</h2>{entries.map(renderEntry)}</>}
+            <h2>{t(group)}</h2>
+            {entries.map(renderEntry)}
           </section>
         ))}
       </nav>
