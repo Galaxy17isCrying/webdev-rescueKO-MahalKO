@@ -61,7 +61,7 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
   return <>
     {open && <button type="button" className="sidebar-scrim" onClick={onToggle} aria-label={t("Close navigation menu")} />}
     <aside id="portal-navigation" className={`sidebar${open ? " open" : ""}${!mobile && sidebarHidden ? " is-hidden" : ""}`} aria-label={t("Main navigation")} aria-hidden={hidden}>
-      {!mobile && !sidebarHidden && <button type="button" className="sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={t("Hide sidebar")} title={t("Hide sidebar")} aria-controls="portal-navigation-links" aria-expanded="true"><ChevronLeft size={19} aria-hidden="true" /></button>}
+      {!mobile && !sidebarHidden && <button type="button" className="sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={t("Hide sidebar")} aria-controls="portal-navigation-links" aria-expanded="true"><ChevronLeft size={16} aria-hidden="true" /><span>{t("Hide sidebar")}</span></button>}
       <nav className="sidebar-menu" id="portal-navigation-links">
         {groups.map(([group, entries]) => (
           <section className="sidebar-group" key={group} aria-label={t(group)}>
