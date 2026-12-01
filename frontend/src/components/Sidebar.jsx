@@ -19,10 +19,10 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
   const [failedProfilePicture, setFailedProfilePicture] = useState("");
   const groups = admin
     ? [
+      ["Community services", [["announcements", "Announcements", Megaphone], ["healthcare", "Healthcare directory", Hospital], ["warnings", "Safety alerts", Siren], ["evacuation", "Evacuation centers", TentTree], ["relief", "Relief information", Package], ["weather", "Weather forecast", CloudSun], ["typhoons", "Typhoon history", Wind]]],
       ["Dashboard", [["overview", "Overview", LayoutDashboard]]],
       ["Accounts & support", [["users", "User accounts", Users], ["support", "Help & support", LifeBuoy], ["password-resets", "Password resets", KeyRound], ["support-responses", "Support responses", Inbox], ["audit-log", "Audit log", ScrollText]]],
-      ["Response", [["incidents", "Incident reports", ClipboardList], ["assistance", "Emergency assistance", HandHeart], ["relief-requests", "Relief requests", Package]]],
-      ["Community services", [["announcements", "Announcements", Megaphone], ["healthcare", "Healthcare directory", Hospital], ["warnings", "Safety alerts", Siren], ["evacuation", "Evacuation centers", TentTree], ["relief", "Relief information", Package], ["weather", "Weather forecast", CloudSun], ["typhoons", "Typhoon history", Wind]]]
+      ["Response", [["incidents", "Incident reports", ClipboardList], ["assistance", "Emergency assistance", HandHeart], ["relief-requests", "Relief requests", Package]]]
     ]
     : employee
     ? [
@@ -31,9 +31,9 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
       ["Response", [["incidents", "Incident reports", ClipboardList], ["assistance", "Emergency assistance", HandHeart], ["relief-requests", "Relief requests", Package]]]
     ]
     : [
+      ["Community services", [["announcements", "Announcements", Megaphone], ["healthcare", "Healthcare directory", Hospital], ["warnings", "Safety alerts", Siren], ["weather", "Weather forecast", CloudSun], ["typhoons", "Typhoon history", Wind], ["incidents", "Incident reports", ClipboardList], ["evacuation", "Evacuation centers", TentTree], ["assistance", "Emergency assistance", HandHeart], ["relief", "Relief information", Package]]],
       ["Dashboard", [["overview", "Overview", LayoutDashboard]]],
-      ["Help & support", [["support", "Help & support", LifeBuoy]]],
-      ["Community services", [["healthcare", "Healthcare directory", Hospital], ["warnings", "Safety alerts", Siren], ["weather", "Weather forecast", CloudSun], ["typhoons", "Typhoon history", Wind], ["incidents", "Incident reports", ClipboardList], ["evacuation", "Evacuation centers", TentTree], ["assistance", "Emergency assistance", HandHeart], ["relief", "Relief information", Package], ["announcements", "Announcements", Megaphone]]]
+      ["Help & support", [["support", "Help & support", LifeBuoy]]]
     ];
 
   useEffect(() => {

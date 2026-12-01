@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, Clock3, MapPin, Package, PhoneCall, RefreshCw, ShieldAlert, Navigation, ExternalLink, Siren, Hospital, TentTree, ClipboardList, HandHeart, Cloud, CloudDrizzle, CloudLightning, CloudRain, CloudSun, Search, Settings, Sun, Megaphone, X, LifeBuoy, Wind } from "lucide-react";
 import api, { API_ORIGIN } from "../services/api";
 import MapView from "../components/MapView";
-import { geocodePlace, findHealthcare } from "../services/places";
+import { geocodePlace, reverseGeocodePlace, findHealthcare } from "../services/places";
 import { useLanguage } from "../i18n/LanguageContext";
 import { applyDocumentTheme } from "../theme";
 import AdminDashboardCharts from "../components/AdminDashboardCharts";
@@ -412,7 +412,11 @@ export default function FeatureWorkspace({feature,admin,employee,user,onNavigate
   navigator.geolocation.getCurrentPosition(async pos=>{
    const coords=[pos.coords.latitude,pos.coords.longitude];
    if(!isPhilippinesCoordinate(coords[0],coords[1])){setWeatherLoading(false);setError("ResQ local weather is available for locations in the Philippines only.");return;}
-   await getWeather(coords,"Your current location");
+   const fallbackLabel=`${t("Your current location")} (${coords[0].toFixed(3)}, ${coords[1].toFixed(3)})`;
+   const placePromise=reverseGeocodePlace(coords[0],coords[1]).catch(()=>null);
+   await getWeather(coords,fallbackLabel);
+   const place=await placePromise;
+   if(place)setLocationLabel(place);
   },()=>{setWeatherLoading(false);setError("Location permission was not granted. Search for a Philippine city instead.");});
  }
  if(feature==="profile")return <ProfileWorkspace user={user} onUserUpdate={onUserUpdate} onNavigate={onNavigate}/>;
@@ -435,7 +439,7 @@ export default function FeatureWorkspace({feature,admin,employee,user,onNavigate
   return <section className="workspace"><div className="workspace-heading"><div><h1>{t("Philippines weather & alerts")}</h1><p>{t("Search any Philippine city while traveling, or use your current location. International locations are filtered out.")}</p></div><div style={{display:"flex",gap:"8px",flexWrap:"wrap"}}><button type="button" className="secondary-button" onClick={()=>onNavigate?.("typhoons")}><Wind size={16}/> {t("Typhoon history")}</button><button type="button" className="secondary-button" onClick={()=>onNavigate?.("warnings")}><Siren size={16}/> {t("Safety alerts")}</button></div></div>
    {error&&<div className="alert error">{error}</div>}
    <form className="weather-location-form" onSubmit={searchWeatherLocation}><label className="field">{t("Search a city or place in the Philippines")}<input type="search" autoComplete="off" name="forecast-location" value={forecastQuery} onChange={e=>setForecastQuery(e.target.value)} placeholder={t("e.g. Cebu City, Baguio, Davao City")}/></label><button type="submit" className="primary-button" disabled={weatherLoading}>{weatherLoading?t("Loading…"):t("Search forecast")}</button></form>
-   <div className="weather-actions"><button type="button" className="secondary-button" onClick={locateWeather} disabled={weatherLoading}><MapPin size={16}/> {t("Use my current location")}</button><button type="button" className="secondary-button" onClick={()=>getWeather()} disabled={!location||weatherLoading}><RefreshCw size={16}/> {t("Refresh forecast")}</button>{locationLabel&&<small>{t("Forecast for")} {locationLabel}</small>}</div>
+   <div className="weather-actions"><button type="button" className="secondary-button" onClick={locateWeather} disabled={weatherLoading}><MapPin size={16}/> {t("Use my current location")}</button><button type="button" className="secondary-button" onClick={()=>getWeather()} disabled={!location||weatherLoading}><RefreshCw size={16}/> {t("Refresh forecast")}</button>{locationLabel&&<small className="weather-location-label" aria-live="polite"><MapPin size={14} aria-hidden="true"/><span>{t("Forecast for")} <strong>{locationLabel}</strong></span></small>}</div>
    {weather&&<><div className="weather-summary-grid">
     {current&&<><article className="weather-summary-card weather-current"><span>{t("Current conditions")}</span><strong>{current.temperature_2m}°C</strong><b>{weatherDescription(current.weather_code,t)}</b><small>{t("Humidity")} {current.relative_humidity_2m}% · {t("Wind")} {current.wind_speed_10m} km/h · {t("Rain")} {current.precipitation} mm</small></article>
      <article className="weather-summary-card"><span>{t("Today's forecast")}</span><strong>{today?.temperature_2m_min?.[0]}°–{today?.temperature_2m_max?.[0]}°C</strong><b>{weatherDescription(today?.weather_code?.[0],t)}</b><small>{t("Rain probability up to")} {today?.precipitation_probability_max?.[0]??"—"}%</small></article></>}

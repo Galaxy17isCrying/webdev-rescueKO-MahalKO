@@ -1,4 +1,5 @@
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
+const NOMINATIM_REVERSE = "https://nominatim.openstreetmap.org/reverse";
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.osm.ch/api/interpreter",
@@ -16,6 +17,33 @@ export async function geocodePlace(query) {
     if (!res.ok) throw new Error("Place search failed. Please try again in a moment.");
     const data = await res.json();
     return data.map(p => ({ name: p.display_name, latitude: Number(p.lat), longitude: Number(p.lon) }));
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function reverseGeocodePlace(latitude, longitude) {
+  const params = new URLSearchParams({
+    format: "jsonv2",
+    lat: String(latitude),
+    lon: String(longitude),
+    zoom: "10",
+    addressdetails: "1",
+  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const res = await fetch(`${NOMINATIM_REVERSE}?${params}`, {
+      headers: { "Accept-Language": "en" },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error("Current location lookup failed.");
+    const data = await res.json();
+    const address = data.address || {};
+    const locality = address.city || address.town || address.municipality || address.village || address.county || address.state_district;
+    const region = address.state || address.province || address.region;
+    const place = [locality, region].filter((part, index, parts) => part && parts.indexOf(part) === index).slice(0, 2).join(", ");
+    return place || String(data.display_name || "").split(",").slice(0, 2).map(part => part.trim()).filter(Boolean).join(", ");
   } finally {
     clearTimeout(timeout);
   }
