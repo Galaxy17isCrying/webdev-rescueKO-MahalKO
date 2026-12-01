@@ -57,6 +57,11 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
     localStorage.setItem("resq_sidebar_hidden", String(next));
     return next;
   });
+  const renderEntry = ([id, label, Icon]) => (
+    <button type="button" key={id} className={active === id ? "active" : ""} aria-label={t(label)} title={t(label)} aria-current={active === id ? "page" : undefined} tabIndex={hidden ? -1 : 0} onClick={() => select(id)}>
+      <Icon size={19} aria-hidden="true" /><span>{t(label)}</span>
+    </button>
+  );
 
   return <>
     {open && <button type="button" className="sidebar-scrim" onClick={onToggle} aria-label={t("Close navigation menu")} />}
@@ -65,13 +70,8 @@ export default function Sidebar({ admin, employee, active, onSelect, open, onTog
         {groups.map(([group, entries]) => (
           <section className="sidebar-group" key={group} aria-label={t(group)}>
             {group === "Dashboard"
-              ? <div className="sidebar-heading-row"><h2>{t(group)}</h2>{!mobile && !sidebarHidden && <button type="button" className="sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={t("Hide sidebar")} aria-controls="portal-navigation-links" aria-expanded="true"><ChevronLeft size={15} aria-hidden="true" /><span>{t("Hide sidebar")}</span></button>}</div>
-              : <h2>{t(group)}</h2>}
-            {entries.map(([id, label, Icon]) => (
-              <button type="button" key={id} className={active === id ? "active" : ""} aria-label={t(label)} title={t(label)} aria-current={active === id ? "page" : undefined} tabIndex={hidden ? -1 : 0} onClick={() => select(id)}>
-                <Icon size={19} aria-hidden="true" /><span>{t(label)}</span>
-              </button>
-            ))}
+              ? <div className="sidebar-dashboard-row">{entries.map(renderEntry)}{!mobile && !sidebarHidden && <button type="button" className="sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={t("Hide sidebar")} aria-controls="portal-navigation-links" aria-expanded="true"><ChevronLeft size={15} aria-hidden="true" /><span>{t("Hide")}</span></button>}</div>
+              : <><h2>{t(group)}</h2>{entries.map(renderEntry)}</>}
           </section>
         ))}
       </nav>
