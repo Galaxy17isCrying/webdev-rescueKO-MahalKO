@@ -1,4 +1,7 @@
-# WEBDEV PROJECT MADE BY: MALINAO, KENT
+<img width="1381" height="142" alt="ascii-art-text (1)" src="https://github.com/user-attachments/assets/d8537927-5a07-417e-ab40-b911d59109a1" />
+
+
+# Made by: MALINAO, KENT
 
 
 # ResQ Ko, Mahal Ko
