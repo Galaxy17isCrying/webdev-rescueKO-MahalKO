@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { MessageCircle, RefreshCw, Send, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, RefreshCw, Send, Sparkles, X } from "lucide-react";
 import api from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
 
@@ -9,6 +9,19 @@ export default function AIChatWidget() {
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  const suggestedQuestions = [
+    { label: t("Prepare for a typhoon"), prompt: t("How can I prepare for a typhoon?") },
+    { label: t("Find an evacuation center"), prompt: t("Where can I find an evacuation center?") },
+    { label: t("Get emergency help"), prompt: t("How do I get emergency assistance?") },
+  ];
+
+  useEffect(() => {
+    if (open) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [loading, messages, open]);
 
   async function requestReply(text, retryIndex = null) {
     if (retryIndex !== null) {
@@ -33,14 +46,20 @@ export default function AIChatWidget() {
     }
   }
 
+  async function askQuestion(text) {
+    if (!text || loading) return;
+
+    setMessages((current) => [...current, { role: "user", text }]);
+    await requestReply(text);
+  }
+
   async function sendMessage(event) {
     event.preventDefault();
     const text = message.trim();
     if (!text || loading) return;
 
-    setMessages((current) => [...current, { role: "user", text }]);
     setMessage("");
-    await requestReply(text);
+    await askQuestion(text);
   }
 
   return (
@@ -48,34 +67,56 @@ export default function AIChatWidget() {
       {open && (
         <section className="ai-chat-panel" aria-label={t("ResQ AI chat")}>
           <div className="ai-chat-panel-header">
-            <span className="ai-chat-avatar"><img src="/resq-bot-avatar.png" alt="" /></span>
-            <span className="ai-chat-heading"><b>ResQ AI</b><small>{t("Community safety assistant")}</small></span>
+            <span className="ai-chat-avatar"><img src="/resq-ai-mascot.png" alt="" /></span>
+            <span className="ai-chat-heading">
+              <b>ResQ AI</b>
+              <small>{t("Community safety assistant")}</small>
+            </span>
             <button type="button" className="ai-chat-close" onClick={() => setOpen(false)} aria-label={t("Close chat")}><X size={18} /></button>
           </div>
           <div className={`ai-chat-messages${messages.length ? " has-messages" : ""}`} aria-live="polite">
             {messages.length === 0 ? (
               <div className="ai-chat-empty">
-                <MessageCircle size={22} />
-                <b>{t("How can I help?")}</b>
-                <span>{t("Ask about safety, healthcare, evacuation, or using ResQ Ko.")}</span>
+                <div className="ai-chat-welcome-mascot"><img src="/resq-ai-mascot.png" alt="" /></div>
+                <span className="ai-chat-eyebrow"><Sparkles size={13} />{t("HERE TO HELP YOU STAY SAFE")}</span>
+                <b>{t("Hi, I'm ResQ AI")}</b>
+                <span className="ai-chat-welcome-copy">{t("Ask about safety, healthcare, evacuation, or using ResQ Ko.")}</span>
+                <div className="ai-chat-suggestions" aria-label={t("Suggested questions")}>
+                  {suggestedQuestions.map(({ label, prompt }) => (
+                    <button key={prompt} type="button" onClick={() => askQuestion(prompt)} disabled={loading}>
+                      {label}<ArrowUpRight size={15} aria-hidden="true" />
+                    </button>
+                  ))}
+                </div>
               </div>
             ) : messages.map((item, index) => (
-              <div className={`ai-chat-message ${item.role}${item.isError ? " error" : ""}`} key={index}>
-                {item.text}
-                {item.retryText && (
-                  <button
-                    type="button"
-                    className="ai-chat-retry"
-                    onClick={() => requestReply(item.retryText, index)}
-                    disabled={loading}
-                  >
-                    <RefreshCw size={14} />
-                    {t("Try again")}
-                  </button>
-                )}
+              <div className={`ai-chat-message-row ${item.role}`} key={index}>
+                {item.role === "assistant" && <img className="ai-chat-message-avatar" src="/resq-ai-mascot.png" alt="" />}
+                <div className={`ai-chat-message ${item.role}${item.isError ? " error" : ""}`}>
+                  {item.text}
+                  {item.retryText && (
+                    <button
+                      type="button"
+                      className="ai-chat-retry"
+                      onClick={() => requestReply(item.retryText, index)}
+                      disabled={loading}
+                    >
+                      <RefreshCw size={14} />
+                      {t("Try again")}
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
-            {loading && <div className="ai-chat-message assistant">{t("Thinking…")}</div>}
+            {loading && (
+              <div className="ai-chat-message-row assistant">
+                <img className="ai-chat-message-avatar" src="/resq-ai-mascot.png" alt="" />
+                <div className="ai-chat-message assistant ai-chat-typing" role="status" aria-label={t("Thinking…")}>
+                  <i /><i /><i />
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
           <form className="ai-chat-form" onSubmit={sendMessage}>
             <input
@@ -98,7 +139,7 @@ export default function AIChatWidget() {
         aria-expanded={open}
         title={t("ResQ AI")}
       >
-        {open ? <X size={22} /> : <img src="/resq-bot-avatar.png" alt="" />}
+        {open ? <X size={22} /> : <img src="/resq-ai-mascot.png" alt="" />}
       </button>
     </div>
   );
