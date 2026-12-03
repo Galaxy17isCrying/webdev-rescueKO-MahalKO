@@ -26,14 +26,25 @@ function Home(){
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reducedMotion||window.innerWidth<=1024)return undefined;
   let frame=0;
+  let lastScrollY=window.scrollY;
+  let runningTimer=0;
   const updateAmbulance=()=>{
    frame=0;
    const road=roadRef.current;
    if(!road)return;
    const scrollRange=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
    const progress=Math.min(1,Math.max(0,window.scrollY/scrollRange));
-   const travel=Math.max(0,road.clientHeight-62);
-   road.querySelector(".lp-road-ambulance")?.style.setProperty("transform",`translate3d(-50%, ${10+progress*travel}px, 0)`);
+   const ambulance=road.querySelector(".lp-road-ambulance");
+   if(!ambulance)return;
+   const travel=Math.max(0,road.clientHeight-50);
+   const x=Math.sin(progress*Math.PI*3)*7;
+   const steering=Math.cos(progress*Math.PI*3)*3.5;
+   ambulance.style.setProperty("transform",`translate3d(calc(-50% + ${x}px), ${7+progress*travel}px, 0) rotate(${steering}deg)`);
+   const scrollDelta=Math.abs(window.scrollY-lastScrollY);
+   lastScrollY=window.scrollY;
+   ambulance.classList.toggle("is-running",scrollDelta>1);
+   window.clearTimeout(runningTimer);
+   runningTimer=window.setTimeout(()=>ambulance.classList.remove("is-running"),90);
   };
   const requestUpdate=()=>{
    if(!frame)frame=window.requestAnimationFrame(updateAmbulance);
@@ -43,6 +54,7 @@ function Home(){
   window.addEventListener("resize",requestUpdate);
   return()=>{
    if(frame)window.cancelAnimationFrame(frame);
+   window.clearTimeout(runningTimer);
    window.removeEventListener("scroll",requestUpdate);
    window.removeEventListener("resize",requestUpdate);
   };
@@ -51,7 +63,12 @@ function Home(){
  const services=[["Healthcare directory",Hospital,"teal"],["Safety alerts",Siren,"alert"],["Weather forecast",CloudSun,"sky"],["Typhoon history",Wind,"navy"],["Evacuation centers",TentTree,"amber"],["Emergency assistance",HandHeart,"alert"],["Relief information",Package,"gold"],["Announcements",Megaphone,"navy"]];
  const objectives=["Make trusted local safety and health information easier to find.","Help families prepare before typhoons, floods, earthquakes, and other emergencies.","Connect people with healthcare, evacuation, relief, and assistance resources.","Encourage verified reports, privacy, and guidance from official authorities."];
  return <main className="lp">
- <div className="lp-scroll-road" ref={roadRef} aria-hidden="true"><span className="lp-road-lane"/><span className="lp-road-ambulance"><Ambulance size={26}/></span></div>
+ <div className="lp-scroll-road" ref={roadRef} aria-hidden="true">
+  <svg className="lp-road-curve" viewBox="0 0 54 100" preserveAspectRatio="none">
+   <path d="M27 0 C43 10 11 20 27 32 C43 44 11 56 27 68 C43 80 14 90 27 100"/>
+  </svg>
+  <span className="lp-road-ambulance"><Ambulance size={26}/></span>
+ </div>
  <section className="lp-hero" aria-labelledby="landing-title">
   <div className="lp-wrap lp-hero-grid">
    <div className="lp-hero-copy">
