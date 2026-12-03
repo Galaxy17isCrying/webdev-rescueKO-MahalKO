@@ -1,11 +1,10 @@
 import { lazy, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, HeartPulse, ShieldCheck, LogIn, UserPlus, LogOut, Users, Siren, Activity, Backpack, CloudSun, PhoneCall, Menu, Settings, X, AlertTriangle, Package, Megaphone, LifeBuoy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, HeartPulse, ShieldCheck, LogIn, UserPlus, LogOut, Users, Siren, Activity, Backpack, CloudSun, PhoneCall, Menu, Settings, X, AlertTriangle, Package, Megaphone, LifeBuoy, Hospital, TentTree, ClipboardList, HandHeart, Wind } from "lucide-react";
 import api from "./services/api";
 import Sidebar from "./components/Sidebar";
 import AIChatWidget from "./components/AIChatWidget";
 import SafetyAlerts from "./components/SafetyAlerts";
-import RescueScene from "./components/RescueScene";
 import { useLanguage } from "./i18n/LanguageContext";
 import { applyDocumentTheme } from "./theme";
 import "./App.css";
@@ -18,43 +17,65 @@ function persistSafeUser(account){
 function Header({user,onLogout,onNavigate,onToggleNavigation,navigationOpen}){
  const isHome=useLocation().pathname==="/";
  const {t}=useLanguage();
- return <header className={`header${isHome&&!user?" landing-header":""}${user?" portal-header":""}`}><Link to="/" className="brand"><span className="brand-icon"><HeartPulse size={24}/></span><span>ResQ Ko, Mahal Ko</span></Link><nav>{user?<><button type="button" className="header-menu-button" onClick={onToggleNavigation} aria-label={navigationOpen?t("Close navigation menu"):t("Open navigation menu")} aria-expanded={navigationOpen}>{navigationOpen?<X size={19}/>:<Menu size={19}/>}</button><button type="button" className="header-settings-button" onClick={()=>onNavigate?.("settings")} aria-label={t("Settings")} title={t("Settings")}><Settings size={17}/><span>{t("Settings")}</span></button><button type="button" className="nav-button" onClick={onLogout} aria-label={t("Log out")} title={t("Log out")}><LogOut size={16}/><span>{t("Log out")}</span></button></>:isHome?<><a href="#reminders">{t("Reminders")}</a><a href="#about">{t("About")}</a><Link to="/login" className="landing-login">{t("Login")}</Link><Link to="/register" className="nav-signup">{t("Sign up")}</Link></>:<><Link to="/login">{t("User login")}</Link><Link to="/admin/login">{t("Admin")}</Link><Link to="/register" className="nav-signup">{t("Sign up")}</Link></>}</nav></header>;
+ return <>{isHome&&!user&&<div className="emergency-bar"><span><i className="emergency-bar-dot" aria-hidden="true"/>{t("For a life-threatening emergency in the Philippines, call")} <strong>911</strong></span><Link to="/login">{t("Safety alerts")} <ArrowRight size={15}/></Link></div>}<header className={`header${isHome&&!user?" landing-header":""}${user?" portal-header":""}`}><Link to="/" className="brand"><span className="brand-icon"><HeartPulse size={24}/></span><span>ResQ Ko, Mahal Ko</span></Link><nav>{user?<><button type="button" className="header-menu-button" onClick={onToggleNavigation} aria-label={navigationOpen?t("Close navigation menu"):t("Open navigation menu")} aria-expanded={navigationOpen}>{navigationOpen?<X size={19}/>:<Menu size={19}/>}</button><button type="button" className="header-settings-button" onClick={()=>onNavigate?.("settings")} aria-label={t("Settings")} title={t("Settings")}><Settings size={17}/><span>{t("Settings")}</span></button><button type="button" className="nav-button" onClick={onLogout} aria-label={t("Log out")} title={t("Log out")}><LogOut size={16}/><span>{t("Log out")}</span></button></>:isHome?<><a href="#reminders">{t("Reminders")}</a><a href="#about">{t("About")}</a><Link to="/login" className="landing-login">{t("Login")}</Link><Link to="/register" className="nav-signup">{t("Sign up")}</Link></>:<><Link to="/login">{t("User login")}</Link><Link to="/admin/login">{t("Admin")}</Link><Link to="/register" className="nav-signup">{t("Sign up")}</Link></>}</nav></header></>;
 }
 function Home(){
  const {t}=useLanguage();
- const homeRef=useRef(null);
- useEffect(()=>{
-  const root=homeRef.current;
-  if(!root||!("IntersectionObserver" in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return undefined;
-  const observer=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{
-    if(entry.isIntersecting){entry.target.classList.add("is-revealed");observer.unobserve(entry.target);}
-   });
-  },{threshold:.12,rootMargin:"0px 0px -24px 0px"});
-  root.querySelectorAll("[data-reveal]").forEach(element=>observer.observe(element));
-  return()=>observer.disconnect();
- },[]);
- return <main className="landing-page" ref={homeRef}>
- <section className="landing-hero" aria-labelledby="landing-title">
-  <div className="landing-copy" data-reveal="left"><div className="landing-eyebrow"><ShieldCheck size={16}/> {t("COMMUNITY CARE & SAFETY")}</div><h1 id="landing-title">{t("Ready together.")}<br/><span>{t("Safer together.")}</span></h1><p>{t("Find community healthcare, emergency support, and disaster-preparedness information in one place.")}</p><div className="landing-actions"><Link to="/login" className="landing-button landing-button-login"><LogIn size={17}/> {t("Login")}</Link><Link to="/register" className="landing-button landing-button-signup"><UserPlus size={17}/> {t("Sign up")}</Link></div><p className="landing-emergency-note"><PhoneCall size={15}/> {t("For a life-threatening emergency in the Philippines, call")} <strong>911</strong>.</p><Link className="admin-link" to="/admin/login">{t("Administrator? Open the admin portal")}</Link></div>
-  <div className="landing-art" data-reveal="right"><RescueScene className="rescue-scene landing-scene" preserveAspectRatio="xMidYMid slice"/><div className="landing-art-tag landing-art-tag-top"><Siren size={16}/> {t("Safety alerts")}</div><div className="landing-art-tag landing-art-tag-bottom"><Backpack size={16}/> {t("Be prepared")}</div></div>
+ const quickHelp=[["Emergency assistance","Request help",HandHeart,"alert"],["Healthcare directory","Find care",Hospital,"teal"],["Evacuation centers","See locations",TentTree,"amber"],["Incident reports","Report now",ClipboardList,"navy"]];
+ const services=[["Healthcare directory",Hospital,"teal"],["Safety alerts",Siren,"alert"],["Weather forecast",CloudSun,"sky"],["Typhoon history",Wind,"navy"],["Evacuation centers",TentTree,"amber"],["Emergency assistance",HandHeart,"alert"],["Relief information",Package,"gold"],["Announcements",Megaphone,"navy"]];
+ const objectives=["Make trusted local safety and health information easier to find.","Help families prepare before typhoons, floods, earthquakes, and other emergencies.","Connect people with healthcare, evacuation, relief, and assistance resources.","Encourage verified reports, privacy, and guidance from official authorities."];
+ return <main className="lp">
+ <section className="lp-hero" aria-labelledby="landing-title">
+  <div className="lp-wrap lp-hero-grid">
+   <div className="lp-hero-copy">
+    <span className="lp-tag" data-enter="1"><i aria-hidden="true"/>{t("COMMUNITY CARE & SAFETY")}</span>
+    <h1 id="landing-title" data-enter="2">{t("Ready together.")} <em>{t("Safer together.")}</em></h1>
+    <p className="lp-lead" data-enter="3">{t("Find community healthcare, emergency support, and disaster-preparedness information in one place.")}</p>
+    <div className="lp-actions" data-enter="4"><Link to="/login" className="lp-btn lp-btn-navy"><LogIn size={18}/> {t("Login")}</Link><Link to="/register" className="lp-btn lp-btn-outline"><UserPlus size={18}/> {t("Sign up")}</Link><a href="tel:911" className="lp-btn lp-btn-alert"><PhoneCall size={18}/> {t("Call 911")}</a></div>
+    <Link className="lp-admin-link" to="/admin/login" data-enter="5">{t("Administrator? Open the admin portal")} <ArrowRight size={15}/></Link>
+   </div>
+   <div className="lp-photo" data-enter="2">
+    <img src="/images/rescue-community-pixel-art.png" alt={t("A rescue worker and dog looking across a city at sunset.")}/>
+    <span className="lp-chip lp-chip-left"><Siren size={18}/> {t("Safety alerts")}</span>
+    <span className="lp-chip lp-chip-right"><Backpack size={18}/> {t("Be prepared")}</span>
+    <span className="lp-badge" aria-hidden="true"><PhoneCall size={16}/><b>911</b></span>
+   </div>
+  </div>
  </section>
- <section className="landing-reminders" id="reminders" aria-labelledby="reminders-title"><div className="landing-section-heading" data-reveal="up"><span className="landing-eyebrow">{t("A FEW THINGS TO REMEMBER")}</span><h2 id="reminders-title">{t("Small steps can make a big difference.")}</h2><p>{t("Keep these practical reminders in mind and follow instructions from local authorities.")}</p></div><div className="reminder-grid"><article className="reminder-card reminder-emergency" data-reveal="up"><span className="reminder-icon"><PhoneCall size={21}/></span><h3>{t("Know how to get help")}</h3><p>{t("For a life-threatening emergency in the Philippines, call 911. Share your location and follow the responder’s instructions.")}</p></article><article className="reminder-card" data-reveal="up"><span className="reminder-icon"><CloudSun size={21}/></span><h3>{t("Check trusted updates")}</h3><p>{t("Monitor official PAGASA bulletins and your local government’s advisories before and during severe weather.")}</p><a href="https://www.pagasa.dost.gov.ph/" target="_blank" rel="noreferrer">{t("Visit PAGASA")}</a></article><article className="reminder-card" data-reveal="up"><span className="reminder-icon"><Backpack size={21}/></span><h3>{t("Prepare essentials")}</h3><p>{t("Keep water, needed medicines, copies of important contacts, a flashlight, and a charged power bank where you can reach them.")}</p></article></div></section>
- <section className="landing-about" id="about" aria-labelledby="about-title">
-  <div data-reveal="left"><span className="landing-eyebrow">{t("MADE FOR OUR COMMUNITY")}</span><h2 id="about-title">{t("Our safety mission")}</h2><p>{t("Safety begins with trusted information, small preparations, and neighbors who can find help quickly. ResQ Ko, Mahal Ko brings community health resources, disaster updates, incident reporting, evacuation information, and emergency assistance together in one accessible place.")}</p><h3>{t("Our objectives")}</h3><ul className="mission-objectives"><li>{t("Make trusted local safety and health information easier to find.")}</li><li>{t("Help families prepare before typhoons, floods, earthquakes, and other emergencies.")}</li><li>{t("Connect people with healthcare, evacuation, relief, and assistance resources.")}</li><li>{t("Encourage verified reports, privacy, and guidance from official authorities.")}</li></ul><p className="mission-disclaimer">{t("Follow official PAGASA, PHIVOLCS, and local government advice. This website supports preparedness and does not replace emergency responders.")}</p></div>
-  <aside className="landing-about-aside">
-   <div className="studio-credit" data-reveal="right"><span>{t("Created by")}</span><strong>GalaxyLOVESrice STUDIO</strong><span>{t("Main developer")}</span><strong>Kent Michael Leoj Malinao</strong></div>
-   <section className="landing-community-card" data-reveal="up" aria-labelledby="community-card-title">
-    <div className="landing-community-card-header"><span className="landing-community-icon"><ShieldCheck size={21} aria-hidden="true"/></span><span>{t("OUR COMMUNITY PROMISE")}</span></div>
-    <h3 id="community-card-title">{t("Prepared, informed, connected.")}</h3>
-    <p>{t("Strong communities prepare together and follow trusted guidance.")}</p>
-    <ul className="landing-community-steps">
-     <li><span className="landing-community-step-icon"><CloudSun size={18} aria-hidden="true"/></span><span><strong>{t("Stay informed")}</strong><small>{t("Follow official alerts")}</small></span></li>
-     <li><span className="landing-community-step-icon"><Backpack size={18} aria-hidden="true"/></span><span><strong>{t("Be ready")}</strong><small>{t("Keep essentials close")}</small></span></li>
-     <li><span className="landing-community-step-icon"><HeartPulse size={18} aria-hidden="true"/></span><span><strong>{t("Look out for one another")}</strong><small>{t("Check in on your neighbors")}</small></span></li>
-    </ul>
-   </section>
-  </aside>
+ <div className="lp-quick"><div className="lp-wrap lp-quick-grid">{quickHelp.map(([title,action,Icon,tone])=><Link to="/login" className="lp-quick-card" key={title}><span className={`lp-icon lp-tone-${tone}`}><Icon size={25}/></span><strong>{t(title)}</strong><small>{t(action)} <ArrowRight size={15}/></small></Link>)}</div></div>
+ <section className="lp-remind" id="reminders" aria-labelledby="reminders-title">
+  <div className="lp-wrap">
+   <div className="lp-heading"><span className="lp-eyebrow">{t("A FEW THINGS TO REMEMBER")}</span><h2 id="reminders-title">{t("Small steps can make a big difference.")}</h2><p>{t("Keep these practical reminders in mind and follow instructions from local authorities.")}</p></div>
+   <div className="lp-remind-grid">
+    <article className="lp-remind-card lp-remind-emergency"><span className="lp-remind-icon"><PhoneCall size={28}/></span><span className="lp-remind-number" aria-hidden="true">911</span><h3>{t("Know how to get help")}</h3><p>{t("For a life-threatening emergency in the Philippines, call 911. Share your location and follow the responder’s instructions.")}</p></article>
+    <article className="lp-remind-card"><span className="lp-remind-icon"><CloudSun size={28}/></span><h3>{t("Check trusted updates")}</h3><p>{t("Monitor official PAGASA bulletins and your local government’s advisories before and during severe weather.")}</p><a href="https://www.pagasa.dost.gov.ph/" target="_blank" rel="noreferrer">{t("Visit PAGASA")}</a></article>
+    <article className="lp-remind-card"><span className="lp-remind-icon"><Backpack size={28}/></span><h3>{t("Prepare essentials")}</h3><p>{t("Keep water, needed medicines, copies of important contacts, a flashlight, and a charged power bank where you can reach them.")}</p></article>
+   </div>
+  </div>
+ </section>
+ <section className="lp-services" aria-labelledby="services-title">
+  <div className="lp-wrap">
+   <div className="lp-heading"><span className="lp-eyebrow lp-eyebrow-red">{t("COMMUNITY CARE & SAFETY")}</span><h2 id="services-title">{t("Community services")}</h2><p>{t("Connect people with healthcare, evacuation, relief, and assistance resources.")}</p></div>
+   <div className="lp-service-grid">{services.map(([title,Icon,tone])=><Link to="/login" className="lp-service" key={title}><span className={`lp-icon lp-tone-${tone}`}><Icon size={23}/></span><strong>{t(title)} <ArrowRight size={18}/></strong></Link>)}</div>
+  </div>
+ </section>
+ <section className="lp-mission" id="about" aria-labelledby="about-title">
+  <div className="lp-wrap lp-mission-grid">
+   <div><span className="lp-eyebrow lp-eyebrow-red">{t("MADE FOR OUR COMMUNITY")}</span><h2 id="about-title">{t("Our safety mission")}</h2><p className="lp-mission-text">{t("Safety begins with trusted information, small preparations, and neighbors who can find help quickly. ResQ Ko, Mahal Ko brings community health resources, disaster updates, incident reporting, evacuation information, and emergency assistance together in one accessible place.")}</p><h3 className="lp-sr-only">{t("Our objectives")}</h3><ol className="lp-objectives">{objectives.map((text,index)=><li key={text}><b>{String(index+1).padStart(2,"0")}</b>{t(text)}</li>)}</ol><p className="lp-disclaimer">{t("Follow official PAGASA, PHIVOLCS, and local government advice. This website supports preparedness and does not replace emergency responders.")}</p></div>
+   <aside>
+    <section className="lp-promise" aria-labelledby="community-card-title">
+     <span className="lp-promise-label">{t("OUR COMMUNITY PROMISE")}</span>
+     <h3 id="community-card-title">{t("Prepared, informed, connected.")}</h3>
+     <p>{t("Strong communities prepare together and follow trusted guidance.")}</p>
+     <ul>
+      <li><span className="lp-promise-icon"><CloudSun size={21} aria-hidden="true"/></span><span><strong>{t("Stay informed")}</strong><small>{t("Follow official alerts")}</small></span></li>
+      <li><span className="lp-promise-icon"><Backpack size={21} aria-hidden="true"/></span><span><strong>{t("Be ready")}</strong><small>{t("Keep essentials close")}</small></span></li>
+      <li><span className="lp-promise-icon"><HeartPulse size={21} aria-hidden="true"/></span><span><strong>{t("Look out for one another")}</strong><small>{t("Check in on your neighbors")}</small></span></li>
+     </ul>
+    </section>
+    <div className="lp-credit"><span>{t("Created by")}</span><strong>GalaxyLOVESrice STUDIO</strong><span>{t("Main developer")}</span><strong>Kent Michael Leoj Malinao</strong></div>
+   </aside>
+  </div>
  </section>
  </main>;}
 function AuthPage({mode,onLogin}){
