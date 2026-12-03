@@ -156,6 +156,7 @@ function DashboardOverview({admin,user,onNavigate}){
   ["weather","Weather forecast","Check current forecast information.",CloudSun],
   ...(admin?[["users","User accounts","Manage registered accounts.",ClipboardList],["relief-requests","Relief requests","Track household relief needs.",Package]]:[])
  ];
+ const visibleQuickLinks=admin?quickLinks:quickLinks.filter(([id])=>id!=="assistance"&&id!=="incidents");
  const current=weather.data?.currentWeather?.data?.current;
  const WeatherIcon=current?weatherIcon(current.weather_code):CloudSun;
  const checkedAt=dashboardDate(weather.data?.checkedAt);
@@ -166,18 +167,24 @@ function DashboardOverview({admin,user,onNavigate}){
   if(warning.created_at)return [t("Reported"),dashboardDate(warning.created_at)];
   return [t("Time"),null];
  };
- const retryButton=(label,onClick,loading)=> <button type="button" className="secondary-button dashboard-retry" onClick={onClick} disabled={loading}><RefreshCw size={15}/>{loading?t("Loading…"):t(label)}</button>;
+ const retryButton=(label,onClick)=> <button type="button" className="secondary-button dashboard-retry" onClick={onClick}><RefreshCw size={15}/>{t(label)}</button>;
 
  return <section className="workspace dashboard-workspace">
-  <div className="dashboard-welcome"><span className="dashboard-eyebrow"><ShieldAlert size={16}/>{t(admin?"ADMIN OPERATIONS":"COMMUNITY SAFETY DASHBOARD")}</span><h1>{admin?t("Admin overview"):`${t("Welcome")}, ${user?.fullName||t("community member")}!`}</h1><p>{t(admin?"Review urgent requests, account needs, and public updates.":"Your community safety dashboard. Get help, find verified resources, and stay informed.")}</p></div>
+  <div className="dashboard-welcome">
+   <div className="dashboard-welcome-copy"><span className="dashboard-eyebrow"><ShieldAlert size={16}/>{t(admin?"ADMIN OPERATIONS":"COMMUNITY SAFETY DASHBOARD")}</span><h1>{admin?t("Admin overview"):`${t("Welcome")}, ${user?.fullName||t("community member")}!`}</h1><p>{t(admin?"Review urgent requests, account needs, and public updates.":"Your community safety dashboard. Get help, find verified resources, and stay informed.")}</p></div>
+   {!admin&&<div className="dashboard-welcome-actions" aria-label={t("Quick access")}>
+    <button type="button" className="dashboard-welcome-action dashboard-welcome-action-primary" onClick={()=>onNavigate?.("assistance")}><span className="dashboard-welcome-action-icon"><HandHeart size={20}/></span><span><b>{t("Emergency assistance")}</b><small>{t("Request help from responders.")}</small></span><ArrowRight size={17}/></button>
+    <button type="button" className="dashboard-welcome-action" onClick={()=>onNavigate?.("incidents")}><span className="dashboard-welcome-action-icon"><ClipboardList size={20}/></span><span><b>{t("Incident reports")}</b><small>{t("Submit and track reports.")}</small></span><ArrowRight size={17}/></button>
+   </div>}
+  </div>
   <AnnouncementPreview onNavigate={onNavigate}/>
   {!admin&&<section className="dashboard-emergency" aria-labelledby="dashboard-emergency-title"><span className="dashboard-emergency-icon" aria-hidden="true"><ShieldAlert size={22}/></span><div className="dashboard-emergency-copy"><h2 id="dashboard-emergency-title">{t("Need urgent help?")}</h2><p>{t("For life-threatening emergencies in the Philippines, call:")}</p><span className="dashboard-emergency-number"><strong>911</strong></span><p className="dashboard-emergency-instructions">{t("Follow instructions from local authorities.")}</p></div></section>}
   {admin&&<><AdminTriageQueue onNavigate={onNavigate}/><AdminActivityPanel/><AdminDashboardCharts/></>}
 
   <section className="dashboard-section" aria-labelledby="dashboard-alerts-title">
-   <div className="dashboard-section-heading"><div><h2 id="dashboard-alerts-title">{t("Active safety alerts")}</h2><p>{t("Current warnings listed by the connected ResQ service.")}</p></div>{retryButton("Retry",()=>setAlertsRetry(value=>value+1),alerts.loading)}</div>
+   <div className="dashboard-section-heading"><div><h2 id="dashboard-alerts-title">{t("Active safety alerts")}</h2><p>{t("Current warnings listed by the connected ResQ service.")}</p></div></div>
    {alerts.loading?<div className="dashboard-state" role="status"><RefreshCw size={18}/>{t("Loading active safety alerts…")}</div>
-    :alerts.error?<div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18}/><span>{t(alerts.error)}</span></div>
+    :alerts.error?<div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18}/><span>{t(alerts.error)}</span>{retryButton("Retry",()=>setAlertsRetry(value=>value+1))}</div>
     :alerts.items.length===0?<div className="dashboard-state dashboard-state-empty"><ShieldAlert size={19}/><span>{t("No active safety warnings are currently listed.")}</span></div>
     :<div className="dashboard-alert-grid">{alerts.items.slice(0,4).map(warning=>{
       const severity=String(warning.severity||"").toLowerCase();
@@ -191,24 +198,24 @@ function DashboardOverview({admin,user,onNavigate}){
 
   <div className="dashboard-summary-grid">
    <section className="dashboard-section dashboard-weather-section" aria-labelledby="dashboard-weather-title">
-    <div className="dashboard-section-heading"><div><h2 id="dashboard-weather-title">{t("Current weather")}</h2><p>{weatherPlace||currentLocation||t("Your saved location")}</p></div>{retryButton("Retry",()=>setWeatherRetry(value=>value+1),weather.loading)}</div>
+    <div className="dashboard-section-heading"><div><h2 id="dashboard-weather-title">{t("Current weather")}</h2><p>{weatherPlace||currentLocation||t("Your saved location")}</p></div></div>
     {weather.loading?<div className="dashboard-state" role="status"><RefreshCw size={18}/>{t("Loading weather…")}</div>
-     :weather.error?<div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18}/><span>{t(weather.error)}</span></div>
+     :weather.error?<div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18}/><span>{t(weather.error)}</span>{retryButton("Retry",()=>setWeatherRetry(value=>value+1))}</div>
      :!currentLocation?<div className="dashboard-state dashboard-state-empty"><CloudSun size={21}/><span>{t("Add a current location to see local weather.")}</span><button type="button" className="secondary-button" onClick={()=>onNavigate?.("profile")}>{t("Set location")}</button></div>
      :!current?<div className="dashboard-state dashboard-state-empty"><CloudSun size={21}/><span>{t("Current conditions were not provided for this location.")}</span>{checkedAt&&<small>{t("Last checked")}: {checkedAt}</small>}</div>
      :<article className="dashboard-weather-card"><span className="dashboard-weather-icon"><WeatherIcon size={24}/></span><strong>{current.temperature_2m!=null?`${current.temperature_2m}°C`:t("Temperature unavailable")}</strong><b>{weatherDescription(current.weather_code,t)}</b><span>{weatherPlace}</span><small>{t("Updated")}: {checkedAt||t("Time not provided by source")}</small>{current.relative_humidity_2m!=null&&<small>{t("Humidity")}: {current.relative_humidity_2m}%</small>}{current.wind_speed_10m!=null&&<small>{t("Wind")}: {current.wind_speed_10m} km/h</small>}<button type="button" className="dashboard-text-link" onClick={()=>onNavigate?.("weather")}>{t("Open weather forecast")}<ArrowRight size={15}/></button></article>}
    </section>
 
    <section className="dashboard-section dashboard-activity-section" aria-labelledby="dashboard-activity-title">
-    <div className="dashboard-section-heading"><div><h2 id="dashboard-activity-title">{t("Latest activity")}</h2><p>{t(admin?"Latest incident report or assistance request across the community.":"Your most recent incident report or assistance request.")}</p></div>{retryButton("Retry",()=>setActivityRetry(value=>value+1),activity.loading)}</div>
+    <div className="dashboard-section-heading"><div><h2 id="dashboard-activity-title">{t("Latest activity")}</h2><p>{t(admin?"Latest incident report or assistance request across the community.":"Your most recent incident report or assistance request.")}</p></div></div>
     {activity.loading?<div className="dashboard-state" role="status"><RefreshCw size={18}/>{t("Loading recent activity…")}</div>
-     :activity.error?<div className="dashboard-activity-result">{activity.latest&&<ActivityCard item={activity.latest} t={t} onNavigate={onNavigate}/>}<div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18}/><span>{t(activity.error)}</span></div></div>
+     :activity.error?<div className="dashboard-activity-result">{activity.latest&&<ActivityCard item={activity.latest} t={t} onNavigate={onNavigate}/>}<div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18}/><span>{t(activity.error)}</span>{retryButton("Retry",()=>setActivityRetry(value=>value+1))}</div></div>
      :activity.latest?<ActivityCard item={activity.latest} t={t} onNavigate={onNavigate}/>
      :<div className="dashboard-state dashboard-state-empty"><ClipboardList size={20}/><span>{t("No incident reports or assistance requests are listed yet.")}</span></div>}
    </section>
   </div>
 
-  <section className="dashboard-section" aria-labelledby="dashboard-quick-title"><div className="dashboard-section-heading"><div><h2 id="dashboard-quick-title">{t("Quick access")}</h2><p>{t("Go directly to the services you use most.")}</p></div></div><div className="dashboard-quick-grid">{quickLinks.map(([id,title,description,Icon],index)=><button type="button" className={`dashboard-quick-card${index===0?" priority":""}`} key={id} onClick={()=>onNavigate?.(id)}><span className="dashboard-quick-icon"><Icon size={20}/></span><b>{t(title)}</b><span>{t(description)}</span><strong>{t("Open")} <ArrowRight size={15}/></strong></button>)}</div></section>
+  <section className="dashboard-section" aria-labelledby="dashboard-quick-title"><div className="dashboard-section-heading"><div><h2 id="dashboard-quick-title">{t("Quick access")}</h2><p>{t("Go directly to the services you use most.")}</p></div></div><div className="dashboard-quick-grid">{visibleQuickLinks.map(([id,title,description,Icon],index)=><button type="button" className={`dashboard-quick-card${index===0?" priority":""}`} key={id} onClick={()=>onNavigate?.(id)}><span className="dashboard-quick-icon"><Icon size={20}/></span><b>{t(title)}</b><span>{t(description)}</span><strong>{t("Open")} <ArrowRight size={15}/></strong></button>)}</div></section>
   <p className="dashboard-disclaimer">{t("Information depends on reports and verified local updates. Submitting a request does not guarantee immediate rescue.")}</p>
  </section>;
 }

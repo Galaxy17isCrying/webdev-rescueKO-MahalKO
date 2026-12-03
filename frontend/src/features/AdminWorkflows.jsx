@@ -91,9 +91,12 @@ export function AnnouncementPreview({ onNavigate }) {
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [retry, setRetry] = useState(0);
 
     useEffect(() => {
         let active = true;
+        setLoading(true);
+        setError("");
         api.get("/announcements")
             .then(response => {
                 if (active) setItems(Array.isArray(response.data?.items) ? response.data.items.slice(0, 3) : []);
@@ -105,16 +108,16 @@ export function AnnouncementPreview({ onNavigate }) {
                 if (active) setLoading(false);
             });
         return () => { active = false; };
-    }, []);
+    }, [retry]);
 
     return (
-        <section className="dashboard-section" aria-labelledby="announcement-preview-title">
+        <section className="dashboard-section dashboard-announcements-section" aria-labelledby="announcement-preview-title">
             <div className="dashboard-section-heading">
                 <div><h2 id="announcement-preview-title">{t("Community announcements")}</h2><p>{t("Updates published by ResQ administrators.")}</p></div>
                 <button type="button" className="dashboard-text-link" onClick={() => onNavigate?.("announcements")}>{t("View announcements")} <ArrowRight size={15} /></button>
             </div>
             {loading ? <div className="dashboard-state" role="status"><RefreshCw size={18} />{t("Loading announcements…")}</div>
-                : error ? <div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18} /><span>{t(error)}</span></div>
+                : error ? <div className="dashboard-state dashboard-state-error" role="alert"><AlertTriangle size={18} /><span>{t(error)}</span><button type="button" className="secondary-button dashboard-retry" onClick={() => setRetry(value => value + 1)}><RefreshCw size={15} />{t("Retry")}</button></div>
                     : items.length === 0 ? <div className="dashboard-state dashboard-state-empty"><Megaphone size={19} /><span>{t("No active announcements.")}</span></div>
                         : <div className="announcement-preview-grid">{items.map(item => (
                             <article className={`announcement-card severity-${String(item.severity || "information").toLowerCase()}`} key={item.id}>
