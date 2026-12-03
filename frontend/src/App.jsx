@@ -1,6 +1,6 @@
 import { lazy, useEffect, useRef, useState } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Eye, EyeOff, HeartPulse, ShieldCheck, LogIn, UserPlus, LogOut, Users, Siren, Activity, Backpack, CloudSun, PhoneCall, Menu, Settings, X, AlertTriangle, Package, Megaphone, LifeBuoy, Hospital, TentTree, ClipboardList, HandHeart, Wind, Ambulance } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, HeartPulse, ShieldCheck, LogIn, UserPlus, LogOut, Users, Siren, Activity, Backpack, CloudSun, PhoneCall, Menu, Settings, X, AlertTriangle, Package, Megaphone, LifeBuoy, Hospital, TentTree, ClipboardList, HandHeart, Wind } from "lucide-react";
 import api from "./services/api";
 import Sidebar from "./components/Sidebar";
 import AIChatWidget from "./components/AIChatWidget";
@@ -21,61 +21,17 @@ function Header({user,onLogout,onNavigate,onToggleNavigation,navigationOpen}){
 }
 function Home(){
  const {t}=useLanguage();
- const roadRef=useRef(null);
- useEffect(()=>{
-  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(reducedMotion||window.innerWidth<=1024)return undefined;
-  let frame=0;
-  let lastScrollY=window.scrollY;
-  let runningTimer=0;
-  const updateAmbulance=()=>{
-   frame=0;
-   const road=roadRef.current;
-   if(!road)return;
-   const scrollRange=Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-   const progress=Math.min(1,Math.max(0,window.scrollY/scrollRange));
-   const ambulance=road.querySelector(".lp-road-ambulance");
-   if(!ambulance)return;
-   const travel=Math.max(0,road.clientHeight-50);
-   const x=Math.sin(progress*Math.PI*3)*7;
-   const steering=Math.cos(progress*Math.PI*3)*3.5;
-   ambulance.style.setProperty("transform",`translate3d(calc(-50% + ${x}px), ${7+progress*travel}px, 0) rotate(${steering}deg)`);
-   const scrollDelta=Math.abs(window.scrollY-lastScrollY);
-   lastScrollY=window.scrollY;
-   ambulance.classList.toggle("is-running",scrollDelta>1);
-   window.clearTimeout(runningTimer);
-   runningTimer=window.setTimeout(()=>ambulance.classList.remove("is-running"),90);
-  };
-  const requestUpdate=()=>{
-   if(!frame)frame=window.requestAnimationFrame(updateAmbulance);
-  };
-  updateAmbulance();
-  window.addEventListener("scroll",requestUpdate,{passive:true});
-  window.addEventListener("resize",requestUpdate);
-  return()=>{
-   if(frame)window.cancelAnimationFrame(frame);
-   window.clearTimeout(runningTimer);
-   window.removeEventListener("scroll",requestUpdate);
-   window.removeEventListener("resize",requestUpdate);
-  };
- },[]);
  const quickHelp=[["Emergency assistance","Request help",HandHeart,"alert"],["Healthcare directory","Find care",Hospital,"teal"],["Evacuation centers","See locations",TentTree,"amber"],["Incident reports","Report now",ClipboardList,"navy"]];
  const services=[["Healthcare directory",Hospital,"teal"],["Safety alerts",Siren,"alert"],["Weather forecast",CloudSun,"sky"],["Typhoon history",Wind,"navy"],["Evacuation centers",TentTree,"amber"],["Emergency assistance",HandHeart,"alert"],["Relief information",Package,"gold"],["Announcements",Megaphone,"navy"]];
  const objectives=["Make trusted local safety and health information easier to find.","Help families prepare before typhoons, floods, earthquakes, and other emergencies.","Connect people with healthcare, evacuation, relief, and assistance resources.","Encourage verified reports, privacy, and guidance from official authorities."];
  return <main className="lp">
- <div className="lp-scroll-road" ref={roadRef} aria-hidden="true">
-  <svg className="lp-road-curve" viewBox="0 0 54 100" preserveAspectRatio="none">
-   <path d="M27 0 C43 10 11 20 27 32 C43 44 11 56 27 68 C43 80 14 90 27 100"/>
-  </svg>
-  <span className="lp-road-ambulance"><Ambulance size={26}/></span>
- </div>
  <section className="lp-hero" aria-labelledby="landing-title">
   <div className="lp-wrap lp-hero-grid">
    <div className="lp-hero-copy">
     <span className="lp-tag" data-enter="1"><i aria-hidden="true"/>{t("COMMUNITY CARE & SAFETY")}</span>
     <h1 id="landing-title" data-enter="2">{t("Ready together.")} <em>{t("Safer together.")}</em></h1>
     <p className="lp-lead" data-enter="3">{t("Find community healthcare, emergency support, and disaster-preparedness information in one place.")}</p>
-    <div className="lp-actions" data-enter="4"><Link to="/login" className="lp-btn lp-btn-navy"><LogIn size={18}/> {t("Login")}</Link><Link to="/register" className="lp-btn lp-btn-outline"><UserPlus size={18}/> {t("Sign up")}</Link><span className="lp-emergency-static"><PhoneCall size={18}/> {t("Call 911")}</span></div>
+    <div className="lp-actions" data-enter="4"><Link to="/login" className="lp-btn lp-btn-navy"><LogIn size={18}/> {t("Login")}</Link><Link to="/register" className="lp-btn lp-btn-outline"><UserPlus size={18}/> {t("Sign up")}</Link></div>
     <Link className="lp-admin-link" to="/admin/login" data-enter="5">{t("Administrator? Open the admin portal")} <ArrowRight size={15}/></Link>
    </div>
    <div className="lp-photo" data-enter="2">
