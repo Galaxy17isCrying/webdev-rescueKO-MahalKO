@@ -15,17 +15,14 @@ router.post("/", limiter, async (req, res) => {
   if (geminiKey.length < 20 || /[\s"']/.test(geminiKey)) return res.status(503).json({ message: "The configured Gemini credential looks malformed. Make sure GEMINI_API_KEY in backend/.env has no quotes or spaces, then restart the backend." });
 
   try {
-    const candidateModels = Array.from(new Set([
-      (process.env.GEMINI_MODEL || "").trim(),
-      "gemini-3.5-flash",
-      "gemini-3.6-flash",
-      "gemini-2.5-flash",
-      "gemini-2.5-pro",
-      "gemini-1.5-flash",
-      "gemini-2.0-flash",
-      "gemini-1.5-pro"
-    ].filter(Boolean)));
-    if (!candidateModels.length) candidateModels.push("gemini-1.5-flash");
+    const candidateModels = Array.from(
+      new Set(
+        [
+          (process.env.GEMINI_MODEL || "").trim() || "gemini-3.5-flash",
+          (process.env.GEMINI_FALLBACK_MODEL || "").trim() || "gemini-2.5-flash",
+        ].filter(Boolean),
+      ),
+    );
 
     const requestOptions = {
       method: "POST",
@@ -40,24 +37,33 @@ router.post("/", limiter, async (req, res) => {
     let response;
     let data;
 
-    for (let m = 0; m < candidateModels.length; m++) {
-      const model = candidateModels[m];
+    for (let modelIndex = 0; modelIndex < candidateModels.length; modelIndex++) {
+      const model = candidateModels[modelIndex];
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
-      for (let attempt = 0; attempt < 2; attempt++) {
-        response = await fetch(url, { ...requestOptions, signal: AbortSignal.timeout(45000) });
-        if (![500, 502, 503, 504].includes(response.status) || attempt === 1) break;
-        await response.body?.cancel();
-        await new Promise(resolve => setTimeout(resolve, 300));
+      try {
+        response = await fetch(url, { ...requestOptions, signal: AbortSignal.timeout(24000) });
+      } catch (error) {
+        const hasFallback = modelIndex < candidateModels.length - 1;
+        if (hasFallback && (error.name === "TimeoutError" || error.name === "AbortError")) {
+          console.warn(`ResQ AI: model "${model}" timed out. Trying the fallback model...`);
+          continue;
+        }
+        throw error;
       }
 
-      data = await response.json().catch(() => ({}));
-
-      // If the model is 404 and we have a fallback model, retry with the next one
-      if (response.status === 404 && m < candidateModels.length - 1) {
-        console.warn(`ResQ AI: model "${model}" returned 404. Falling back to next candidate model...`);
+      const fallbackStatuses = [404, 500, 502, 503, 504];
+      if (
+        fallbackStatuses.includes(response.status) &&
+        modelIndex < candidateModels.length - 1
+      ) {
+        console.warn(
+          `ResQ AI: model "${model}" returned HTTP ${response.status}. Trying the fallback model...`,
+        );
+        await response.body?.cancel();
         continue;
       }
+      data = await response.json().catch(() => ({}));
       break;
     }
 
