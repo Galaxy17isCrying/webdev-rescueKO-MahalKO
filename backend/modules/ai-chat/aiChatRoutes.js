@@ -18,8 +18,8 @@ router.post("/", limiter, async (req, res) => {
     const candidateModels = Array.from(
       new Set(
         [
-          (process.env.GEMINI_MODEL || "").trim() || "gemini-3.5-flash",
-          (process.env.GEMINI_FALLBACK_MODEL || "").trim() || "gemini-2.5-flash",
+          (process.env.GEMINI_MODEL || "").trim() || "gemini-3.6-flash",
+          (process.env.GEMINI_FALLBACK_MODEL || "").trim() || "gemini-3.5-flash-lite",
         ].filter(Boolean),
       ),
     );
@@ -72,7 +72,7 @@ router.post("/", limiter, async (req, res) => {
       console.error(`ResQ AI provider error: provider=gemini http=${response.status} code=${providerCode}`);
       let publicMessage = "The AI service could not respond. Check the backend API configuration.";
       if ([400, 401, 403].includes(response.status)) publicMessage = "Gemini rejected the API key or request. Use an active Google AI Studio API key and check that Gemini API access is enabled.";
-      else if (response.status === 404) publicMessage = "The configured Gemini model is unavailable. Check GEMINI_MODEL in backend/.env.";
+      else if (response.status === 404) publicMessage = "The configured Gemini models are unavailable. Check GEMINI_MODEL and GEMINI_FALLBACK_MODEL in the deployment environment.";
       else if (response.status === 429) publicMessage = "The AI provider quota or rate limit was reached. Try again later or check the provider account.";
       else if (response.status >= 500) publicMessage = "Gemini is temporarily unavailable. Try again shortly.";
       else publicMessage = `Gemini returned HTTP ${response.status}. Check the backend model configuration and server logs.`;
