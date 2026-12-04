@@ -26,6 +26,9 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 }
 const app = express();
 const PORT = process.env.PORT || 5001;
+if (process.env.VERCEL) {
+  app.set("trust proxy", 1);
+}
 const configuredFrontendOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
   .split(",")
   .map(origin => origin.trim())
