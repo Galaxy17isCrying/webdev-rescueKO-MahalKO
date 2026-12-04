@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleMarker, MapContainer, Marker, Polyline, Popup, TileLayer, Tooltip, useMap } from "react-leaflet";
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Polyline,
+  Popup,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from "react-leaflet";
 import L from "leaflet";
 import {
   AlertTriangle,
@@ -20,7 +29,7 @@ import {
   ShieldAlert,
   SkipBack,
   SkipForward,
-  Wind
+  Wind,
 } from "lucide-react";
 import api from "../services/api";
 import { TYPHOON_HISTORY as LOCAL_TYPHOON_HISTORY } from "../data/typhoonHistoryData";
@@ -29,10 +38,10 @@ import "leaflet/dist/leaflet.css";
 
 const CATEGORY_COLORS = {
   "Super Typhoon": "#dc2626", // Red
-  "Typhoon": "#ea580c",        // Orange
+  Typhoon: "#ea580c", // Orange
   "Severe Tropical Storm": "#d97706", // Amber
   "Tropical Storm": "#2563eb", // Blue
-  "Tropical Depression": "#0284c7" // Light blue
+  "Tropical Depression": "#0284c7", // Light blue
 };
 
 const MULTI_TRACK_PALETTE = [
@@ -45,7 +54,7 @@ const MULTI_TRACK_PALETTE = [
   "#db2777", // Ondoy - Pink
   "#4f46e5", // Ompong - Indigo
   "#16a34a", // Pablo - Green
-  "#0891b2"  // Carina - Teal
+  "#0891b2", // Carina - Teal
 ];
 
 function createLandfallIcon(sequence, isSelected = false) {
@@ -59,7 +68,7 @@ function createLandfallIcon(sequence, isSelected = false) {
     `,
     iconSize: [28, 28],
     iconAnchor: [14, 14],
-    popupAnchor: [0, -16]
+    popupAnchor: [0, -16],
   });
 }
 
@@ -75,7 +84,7 @@ function createActiveEyeIcon(windKmH) {
     `,
     iconSize: [36, 36],
     iconAnchor: [18, 18],
-    popupAnchor: [0, -20]
+    popupAnchor: [0, -20],
   });
 }
 
@@ -118,23 +127,26 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    api.get("/weather/typhoon-history")
-      .then(res => {
+    api
+      .get("/weather/typhoon-history")
+      .then((res) => {
         if (mounted && Array.isArray(res.data?.items) && res.data.items.length > 0) {
           setTyphoons(res.data.items);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         console.warn("Backend typhoon history endpoint unavailable, using bundled data.", err);
       })
       .finally(() => {
         if (mounted) setLoading(false);
       });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const selectedTyphoon = useMemo(() => {
-    return typhoons.find(t => t.id === selectedId) || typhoons[0];
+    return typhoons.find((t) => t.id === selectedId) || typhoons[0];
   }, [typhoons, selectedId]);
 
   // Reset playback and focus when selected typhoon changes
@@ -150,7 +162,7 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
   useEffect(() => {
     if (isPlaying) {
       playTimerRef.current = setInterval(() => {
-        setActiveStep(prev => {
+        setActiveStep((prev) => {
           const maxStep = (selectedTyphoon?.track?.length || 1) - 1;
           if (prev >= maxStep) {
             setIsPlaying(false);
@@ -170,16 +182,18 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
   // Filter typhoons list
   const filteredTyphoons = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return typhoons.filter(item => {
-      const matchesSearch = !q ||
+    return typhoons.filter((item) => {
+      const matchesSearch =
+        !q ||
         item.name.toLowerCase().includes(q) ||
         item.internationalName.toLowerCase().includes(q) ||
         item.year.toString().includes(q) ||
-        item.affectedRegions.some(r => r.toLowerCase().includes(q)) ||
-        item.affectedProvinces.some(p => p.toLowerCase().includes(q)) ||
-        item.landfalls.some(l => l.name.toLowerCase().includes(q));
+        item.affectedRegions.some((r) => r.toLowerCase().includes(q)) ||
+        item.affectedProvinces.some((p) => p.toLowerCase().includes(q)) ||
+        item.landfalls.some((l) => l.name.toLowerCase().includes(q));
 
-      const matchesCategory = categoryFilter === "all" ||
+      const matchesCategory =
+        categoryFilter === "all" ||
         item.category.toLowerCase().includes(categoryFilter.toLowerCase());
 
       return matchesSearch && matchesCategory;
@@ -188,9 +202,9 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
 
   const allMapPositions = useMemo(() => {
     if (showAllTracks) {
-      return typhoons.flatMap(item => (item.track || []).map(p => p.coordinates));
+      return typhoons.flatMap((item) => (item.track || []).map((p) => p.coordinates));
     }
-    return (selectedTyphoon?.track || []).map(p => p.coordinates);
+    return (selectedTyphoon?.track || []).map((p) => p.coordinates);
   }, [showAllTracks, typhoons, selectedTyphoon]);
 
   const currentTrackPoint = selectedTyphoon?.track?.[activeStep] || selectedTyphoon?.track?.[0];
@@ -206,13 +220,16 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
   }
 
   function togglePlay() {
-    setIsPlaying(prev => !prev);
+    setIsPlaying((prev) => !prev);
   }
 
   const categoryColor = CATEGORY_COLORS[selectedTyphoon?.category] || "#dc2626";
 
   return (
-    <section className="workspace typhoon-history-workspace" aria-labelledby="typhoon-history-title">
+    <section
+      className="workspace typhoon-history-workspace"
+      aria-labelledby="typhoon-history-title"
+    >
       <div className="workspace-heading">
         <div>
           <span className="live-alerts-eyebrow">
@@ -220,7 +237,9 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
           </span>
           <h1 id="typhoon-history-title">{t("History of Typhoons")}</h1>
           <p>
-            {t("Explore historical typhoons, the parts of the Philippines they hit, landfall sequences, and disaster preparedness lessons.")}
+            {t(
+              "Explore historical typhoons, the parts of the Philippines they hit, landfall sequences, and disaster preparedness lessons.",
+            )}
           </p>
         </div>
         <div className="typhoon-history-nav-actions">
@@ -243,7 +262,11 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
         </div>
       </div>
 
-      {error && <div className="alert error" role="alert">{t(error)}</div>}
+      {error && (
+        <div className="alert error" role="alert">
+          {t(error)}
+        </div>
+      )}
 
       {/* Search and Filters Bar */}
       <div className="typhoon-filters-bar">
@@ -252,8 +275,10 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
           <input
             type="search"
             value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder={t("Search by name (e.g. Yolanda, Odette, Kristine), province, or region hit…")}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t(
+              "Search by name (e.g. Yolanda, Odette, Kristine), province, or region hit…",
+            )}
             aria-label={t("Search typhoons")}
           />
         </label>
@@ -292,7 +317,7 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
         <button
           type="button"
           className={`multi-track-toggle ${showAllTracks ? "active" : ""}`}
-          onClick={() => setShowAllTracks(prev => !prev)}
+          onClick={() => setShowAllTracks((prev) => !prev)}
           title={t("Compare all typhoon paths on the map")}
         >
           <Layers size={16} />
@@ -321,12 +346,19 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
               </div>
               <p className="typhoon-map-subtitle">
                 {showAllTracks
-                  ? t("Comparing major tracks across Luzon, Visayas, and Mindanao. Click any track or select a typhoon below.")
-                  : t("Path across the Philippine Area of Responsibility (PAR). Landfall points numbered.")}
+                  ? t(
+                      "Comparing major tracks across Luzon, Visayas, and Mindanao. Click any track or select a typhoon below.",
+                    )
+                  : t(
+                      "Path across the Philippine Area of Responsibility (PAR). Landfall points numbered.",
+                    )}
               </p>
             </div>
 
-            <div className="typhoon-interactive-map-container" style={{ height: "460px", width: "100%", borderRadius: "12px", overflow: "hidden" }}>
+            <div
+              className="typhoon-interactive-map-container"
+              style={{ height: "460px", width: "100%", borderRadius: "12px", overflow: "hidden" }}
+            >
               <MapContainer
                 center={[12.8797, 121.774]}
                 zoom={6}
@@ -341,61 +373,74 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                 <FitTyphoonBounds positions={allMapPositions} focusPoint={focusPoint} />
 
                 {/* Multi-Track Mode */}
-                {showAllTracks && typhoons.map((storm, idx) => {
-                  const color = MULTI_TRACK_PALETTE[idx % MULTI_TRACK_PALETTE.length];
-                  const positions = (storm.track || []).map(p => p.coordinates);
-                  return (
-                    <div key={storm.id}>
-                      <Polyline
-                        positions={positions}
-                        pathOptions={{
-                          color,
-                          weight: selectedId === storm.id ? 5 : 3,
-                          opacity: selectedId === storm.id ? 1 : 0.7,
-                          dashArray: storm.category === "Super Typhoon" ? undefined : "6 4"
-                        }}
-                        eventHandlers={{
-                          click: () => {
-                            setSelectedId(storm.id);
-                            setShowAllTracks(false);
-                          }
-                        }}
-                      >
-                        <Tooltip sticky>
-                          <b>{storm.name} ({storm.internationalName})</b> — {storm.year}<br />
-                          <span>{storm.category} · Max {storm.maxWindsKmH} km/h</span>
-                        </Tooltip>
-                      </Polyline>
-
-                      {/* Landfalls for each storm */}
-                      {storm.landfalls.map((landfall, lIdx) => (
-                        <Marker
-                          key={`${storm.id}-lf-${lIdx}`}
-                          position={landfall.coordinates}
-                          icon={createLandfallIcon(landfall.sequence, false)}
+                {showAllTracks &&
+                  typhoons.map((storm, idx) => {
+                    const color = MULTI_TRACK_PALETTE[idx % MULTI_TRACK_PALETTE.length];
+                    const positions = (storm.track || []).map((p) => p.coordinates);
+                    return (
+                      <div key={storm.id}>
+                        <Polyline
+                          positions={positions}
+                          pathOptions={{
+                            color,
+                            weight: selectedId === storm.id ? 5 : 3,
+                            opacity: selectedId === storm.id ? 1 : 0.7,
+                            dashArray: storm.category === "Super Typhoon" ? undefined : "6 4",
+                          }}
+                          eventHandlers={{
+                            click: () => {
+                              setSelectedId(storm.id);
+                              setShowAllTracks(false);
+                            },
+                          }}
                         >
-                          <Popup>
-                            <strong>{storm.name} — Landfall #{landfall.sequence}</strong><br />
-                            <b>{landfall.name}</b><br />
-                            <small>{landfall.date}</small>
-                            <p style={{ margin: "4px 0 0", fontSize: "12px" }}>{landfall.details}</p>
-                          </Popup>
-                        </Marker>
-                      ))}
-                    </div>
-                  );
-                })}
+                          <Tooltip sticky>
+                            <b>
+                              {storm.name} ({storm.internationalName})
+                            </b>{" "}
+                            — {storm.year}
+                            <br />
+                            <span>
+                              {storm.category} · Max {storm.maxWindsKmH} km/h
+                            </span>
+                          </Tooltip>
+                        </Polyline>
+
+                        {/* Landfalls for each storm */}
+                        {storm.landfalls.map((landfall, lIdx) => (
+                          <Marker
+                            key={`${storm.id}-lf-${lIdx}`}
+                            position={landfall.coordinates}
+                            icon={createLandfallIcon(landfall.sequence, false)}
+                          >
+                            <Popup>
+                              <strong>
+                                {storm.name} — Landfall #{landfall.sequence}
+                              </strong>
+                              <br />
+                              <b>{landfall.name}</b>
+                              <br />
+                              <small>{landfall.date}</small>
+                              <p style={{ margin: "4px 0 0", fontSize: "12px" }}>
+                                {landfall.details}
+                              </p>
+                            </Popup>
+                          </Marker>
+                        ))}
+                      </div>
+                    );
+                  })}
 
                 {/* Single Selected Typhoon Mode */}
                 {!showAllTracks && selectedTyphoon && (
                   <>
                     {/* Track Line */}
                     <Polyline
-                      positions={(selectedTyphoon.track || []).map(p => p.coordinates)}
+                      positions={(selectedTyphoon.track || []).map((p) => p.coordinates)}
                       pathOptions={{
                         color: categoryColor,
                         weight: 4,
-                        opacity: 0.9
+                        opacity: 0.9,
                       }}
                     />
 
@@ -411,21 +456,30 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                             color: isCurrentStep ? "#1e293b" : categoryColor,
                             fillColor: isCurrentStep ? "#facc15" : "#ffffff",
                             fillOpacity: 1,
-                            weight: isCurrentStep ? 3 : 2
+                            weight: isCurrentStep ? 3 : 2,
                           }}
                           eventHandlers={{
                             click: () => {
                               setActiveStep(index);
                               setFocusPoint(point.coordinates);
-                            }
+                            },
                           }}
                         >
                           <Popup>
                             <div className="typhoon-point-popup">
-                              <strong>{selectedTyphoon.name} ({selectedTyphoon.year})</strong>
-                              <div><b>{point.stage}</b></div>
-                              <div><small>{point.time}</small></div>
-                              <div>Winds: <b>{point.windKmH} km/h</b> | Pressure: <b>{point.pressureHpa} hPa</b></div>
+                              <strong>
+                                {selectedTyphoon.name} ({selectedTyphoon.year})
+                              </strong>
+                              <div>
+                                <b>{point.stage}</b>
+                              </div>
+                              <div>
+                                <small>{point.time}</small>
+                              </div>
+                              <div>
+                                Winds: <b>{point.windKmH} km/h</b> | Pressure:{" "}
+                                <b>{point.pressureHpa} hPa</b>
+                              </div>
                               <p style={{ margin: "6px 0 0", fontSize: "12px" }}>{point.note}</p>
                             </div>
                           </Popup>
@@ -446,7 +500,9 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                               {t("Landfall")} #{landfall.sequence}
                             </span>
                             <h4>{landfall.name}</h4>
-                            <div className="landfall-time"><Calendar size={13} /> {landfall.date}</div>
+                            <div className="landfall-time">
+                              <Calendar size={13} /> {landfall.date}
+                            </div>
                             <p>{landfall.details}</p>
                           </div>
                         </Popup>
@@ -461,9 +517,13 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                       >
                         <Popup>
                           <div>
-                            <strong>{selectedTyphoon.name} — {currentTrackPoint.stage}</strong>
+                            <strong>
+                              {selectedTyphoon.name} — {currentTrackPoint.stage}
+                            </strong>
                             <div>Time: {currentTrackPoint.time}</div>
-                            <div>Wind: <b>{currentTrackPoint.windKmH} km/h</b></div>
+                            <div>
+                              Wind: <b>{currentTrackPoint.windKmH} km/h</b>
+                            </div>
                             <div>Note: {currentTrackPoint.note}</div>
                           </div>
                         </Popup>
@@ -495,8 +555,10 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                     type="button"
                     className="player-btn"
                     onClick={() => {
-                      setActiveStep(prev => Math.max(0, prev - 1));
-                      setFocusPoint(selectedTyphoon.track[Math.max(0, activeStep - 1)]?.coordinates);
+                      setActiveStep((prev) => Math.max(0, prev - 1));
+                      setFocusPoint(
+                        selectedTyphoon.track[Math.max(0, activeStep - 1)]?.coordinates,
+                      );
                     }}
                     disabled={activeStep === 0}
                     title={t("Previous waypoint")}
@@ -509,7 +571,11 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                     type="button"
                     className={`player-btn player-play-btn ${isPlaying ? "playing" : ""}`}
                     onClick={togglePlay}
-                    title={isPlaying ? t("Pause path playback") : t("Play storm path across the Philippines")}
+                    title={
+                      isPlaying
+                        ? t("Pause path playback")
+                        : t("Play storm path across the Philippines")
+                    }
                     aria-label={isPlaying ? t("Pause") : t("Play")}
                   >
                     {isPlaying ? <Pause size={17} /> : <Play size={17} />}
@@ -537,7 +603,7 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                     min="0"
                     max={selectedTyphoon.track.length - 1}
                     value={activeStep}
-                    onChange={e => {
+                    onChange={(e) => {
                       const val = Number(e.target.value);
                       setActiveStep(val);
                       setFocusPoint(selectedTyphoon.track[val]?.coordinates);
@@ -563,10 +629,30 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
             {/* Map Legend */}
             <div className="typhoon-map-legend">
               <span className="legend-title">{t("Intensity & Markers")}:</span>
-              <span className="legend-item"><span className="legend-dot" style={{ backgroundColor: CATEGORY_COLORS["Super Typhoon"] }} /> {t("Super Typhoon")}</span>
-              <span className="legend-item"><span className="legend-dot" style={{ backgroundColor: CATEGORY_COLORS["Typhoon"] }} /> {t("Typhoon")}</span>
-              <span className="legend-item"><span className="legend-dot" style={{ backgroundColor: CATEGORY_COLORS["Severe Tropical Storm"] }} /> {t("Severe Tropical Storm")}</span>
-              <span className="legend-item"><span className="legend-landfall-badge">1</span> {t("Landfall Site")}</span>
+              <span className="legend-item">
+                <span
+                  className="legend-dot"
+                  style={{ backgroundColor: CATEGORY_COLORS["Super Typhoon"] }}
+                />{" "}
+                {t("Super Typhoon")}
+              </span>
+              <span className="legend-item">
+                <span
+                  className="legend-dot"
+                  style={{ backgroundColor: CATEGORY_COLORS["Typhoon"] }}
+                />{" "}
+                {t("Typhoon")}
+              </span>
+              <span className="legend-item">
+                <span
+                  className="legend-dot"
+                  style={{ backgroundColor: CATEGORY_COLORS["Severe Tropical Storm"] }}
+                />{" "}
+                {t("Severe Tropical Storm")}
+              </span>
+              <span className="legend-item">
+                <span className="legend-landfall-badge">1</span> {t("Landfall Site")}
+              </span>
             </div>
           </div>
         </div>
@@ -577,11 +663,13 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
           <div className="typhoon-selector-box">
             <div className="selector-heading">
               <h3>{t("Select Typhoon")}</h3>
-              <span>{filteredTyphoons.length} {t("recorded")}</span>
+              <span>
+                {filteredTyphoons.length} {t("recorded")}
+              </span>
             </div>
 
             <div className="typhoon-scroll-list" role="listbox" aria-label={t("Typhoon records")}>
-              {filteredTyphoons.map(storm => {
+              {filteredTyphoons.map((storm) => {
                 const isSelected = selectedTyphoon.id === storm.id && !showAllTracks;
                 return (
                   <button
@@ -605,7 +693,7 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                         style={{
                           backgroundColor: `${CATEGORY_COLORS[storm.category] || "#dc2626"}1a`,
                           color: CATEGORY_COLORS[storm.category] || "#dc2626",
-                          border: `1px solid ${CATEGORY_COLORS[storm.category] || "#dc2626"}40`
+                          border: `1px solid ${CATEGORY_COLORS[storm.category] || "#dc2626"}40`,
                         }}
                       >
                         {storm.category}
@@ -615,7 +703,7 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
 
                     <p className="card-item-summary">
                       {storm.landfalls.length > 0
-                        ? `${storm.landfalls.length} landfall(s): ${storm.landfalls.map(l => l.name.split(",")[0]).join(" → ")}`
+                        ? `${storm.landfalls.length} landfall(s): ${storm.landfalls.map((l) => l.name.split(",")[0]).join(" → ")}`
                         : storm.summary.slice(0, 85) + "..."}
                     </p>
                   </button>
@@ -628,7 +716,10 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                   <button
                     type="button"
                     className="secondary-button"
-                    onClick={() => { setSearchQuery(""); setCategoryFilter("all"); }}
+                    onClick={() => {
+                      setSearchQuery("");
+                      setCategoryFilter("all");
+                    }}
                   >
                     {t("Reset filters")}
                   </button>
@@ -654,36 +745,48 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
             </div>
             <div className="panel-intensity-box">
               <span className="stat-label">{t("Peak Sustained Winds")}</span>
-              <strong className="stat-number">{selectedTyphoon.maxWindsKmH} <small>km/h</small></strong>
-              <span className="stat-gusts">{t("Gusts up to")} {selectedTyphoon.gustsKmH} km/h</span>
+              <strong className="stat-number">
+                {selectedTyphoon.maxWindsKmH} <small>km/h</small>
+              </strong>
+              <span className="stat-gusts">
+                {t("Gusts up to")} {selectedTyphoon.gustsKmH} km/h
+              </span>
             </div>
           </div>
 
           {/* Quick Metrics Bar */}
           <div className="typhoon-metrics-grid">
             <div className="metric-card">
-              <span className="metric-icon"><Gauge size={18} /></span>
+              <span className="metric-icon">
+                <Gauge size={18} />
+              </span>
               <div>
                 <small>{t("Lowest Pressure")}</small>
                 <strong>{selectedTyphoon.pressureHpa} hPa</strong>
               </div>
             </div>
             <div className="metric-card">
-              <span className="metric-icon"><Wind size={18} /></span>
+              <span className="metric-icon">
+                <Wind size={18} />
+              </span>
               <div>
                 <small>{t("Highest Signal")}</small>
                 <strong>{selectedTyphoon.highestSignal}</strong>
               </div>
             </div>
             <div className="metric-card">
-              <span className="metric-icon"><AlertTriangle size={18} /></span>
+              <span className="metric-icon">
+                <AlertTriangle size={18} />
+              </span>
               <div>
                 <small>{t("Casualties / Impact")}</small>
                 <strong>{selectedTyphoon.impactMetrics.casualties}</strong>
               </div>
             </div>
             <div className="metric-card">
-              <span className="metric-icon"><ShieldAlert size={18} /></span>
+              <span className="metric-icon">
+                <ShieldAlert size={18} />
+              </span>
               <div>
                 <small>{t("Damage Estimate")}</small>
                 <strong>{selectedTyphoon.impactMetrics.damageCost}</strong>
@@ -698,8 +801,10 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                 <MapPin size={17} aria-hidden="true" /> {t("Regions Directly Hit & Affected")}
               </h3>
               <div className="region-pills">
-                {selectedTyphoon.affectedRegions.map(region => (
-                  <span className="region-pill" key={region}>{region}</span>
+                {selectedTyphoon.affectedRegions.map((region) => (
+                  <span className="region-pill" key={region}>
+                    {region}
+                  </span>
                 ))}
               </div>
             </div>
@@ -709,8 +814,10 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                 <MapPin size={17} aria-hidden="true" /> {t("Key Provinces & Cities Hit")}
               </h3>
               <div className="province-pills">
-                {selectedTyphoon.affectedProvinces.map(prov => (
-                  <span className="province-pill" key={prov}>{prov}</span>
+                {selectedTyphoon.affectedProvinces.map((prov) => (
+                  <span className="province-pill" key={prov}>
+                    {prov}
+                  </span>
                 ))}
               </div>
             </div>
@@ -734,7 +841,9 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
                     <div className="step-card-num">#{landfall.sequence}</div>
                     <div className="step-card-content">
                       <strong>{landfall.name}</strong>
-                      <span className="step-card-date"><Calendar size={13} /> {landfall.date}</span>
+                      <span className="step-card-date">
+                        <Calendar size={13} /> {landfall.date}
+                      </span>
                       <p>{landfall.details}</p>
                     </div>
                   </button>
@@ -746,37 +855,47 @@ export default function TyphoonHistoryWorkspace({ onNavigate }) {
           {/* Storm Surge & Impact Details */}
           {selectedTyphoon.impactMetrics.stormSurge && (
             <div className="storm-surge-callout">
-              <span className="surge-icon"><Wind size={20} /></span>
+              <span className="surge-icon">
+                <Wind size={20} />
+              </span>
               <div>
-                <strong>{t("Storm Surge & Wave Action")}:</strong> {selectedTyphoon.impactMetrics.stormSurge}
+                <strong>{t("Storm Surge & Wave Action")}:</strong>{" "}
+                {selectedTyphoon.impactMetrics.stormSurge}
                 {selectedTyphoon.impactMetrics.familiesAffected && (
-                  <div><small>{t("Families affected")}: {selectedTyphoon.impactMetrics.familiesAffected}</small></div>
+                  <div>
+                    <small>
+                      {t("Families affected")}: {selectedTyphoon.impactMetrics.familiesAffected}
+                    </small>
+                  </div>
                 )}
               </div>
             </div>
           )}
 
           {/* Preparedness & Safety Takeaways */}
-          {selectedTyphoon.preparednessLessons && selectedTyphoon.preparednessLessons.length > 0 && (
-            <div className="preparedness-lessons-section">
-              <h3>
-                <CheckCircle2 size={18} aria-hidden="true" /> {t("Disaster Preparedness Lessons & Community Takeaways")}
-              </h3>
-              <ul className="lessons-list">
-                {selectedTyphoon.preparednessLessons.map((lesson, idx) => (
-                  <li key={idx}>{lesson}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {selectedTyphoon.preparednessLessons &&
+            selectedTyphoon.preparednessLessons.length > 0 && (
+              <div className="preparedness-lessons-section">
+                <h3>
+                  <CheckCircle2 size={18} aria-hidden="true" />{" "}
+                  {t("Disaster Preparedness Lessons & Community Takeaways")}
+                </h3>
+                <ul className="lessons-list">
+                  {selectedTyphoon.preparednessLessons.map((lesson, idx) => (
+                    <li key={idx}>{lesson}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
         </article>
       )}
 
       {/* Helpful Source Footer */}
       <footer className="typhoon-history-footer">
         <p>
-          {t("Meteorological records sourced from PAGASA Tropical Cyclone Annual Publications, Joint Typhoon Warning Center (JTWC), and NDRRMC Situational Reports.")}
-          {" "}
+          {t(
+            "Meteorological records sourced from PAGASA Tropical Cyclone Annual Publications, Joint Typhoon Warning Center (JTWC), and NDRRMC Situational Reports.",
+          )}{" "}
           <a
             href="https://www.pagasa.dost.gov.ph/tropical-cyclone/tropical-cyclone-summary"
             target="_blank"

@@ -67,52 +67,87 @@ export default function AIChatWidget() {
       {open && (
         <section className="ai-chat-panel" aria-label={t("ResQ AI chat")}>
           <div className="ai-chat-panel-header">
-            <span className="ai-chat-avatar"><img src="/resq-ai-mascot.png" alt="" /></span>
+            <span className="ai-chat-avatar">
+              <img src="/resq-ai-mascot.png" alt="" />
+            </span>
             <span className="ai-chat-heading">
               <b>ResQ AI</b>
               <small>{t("Community safety assistant")}</small>
             </span>
-            <button type="button" className="ai-chat-close" onClick={() => setOpen(false)} aria-label={t("Close chat")}><X size={18} /></button>
+            <button
+              type="button"
+              className="ai-chat-close"
+              onClick={() => setOpen(false)}
+              aria-label={t("Close chat")}
+            >
+              <X size={18} />
+            </button>
           </div>
-          <div className={`ai-chat-messages${messages.length ? " has-messages" : ""}`} aria-live="polite">
+          <div
+            className={`ai-chat-messages${messages.length ? " has-messages" : ""}`}
+            aria-live="polite"
+          >
             {messages.length === 0 ? (
               <div className="ai-chat-empty">
-                <div className="ai-chat-welcome-mascot"><img src="/resq-ai-mascot.png" alt="" /></div>
-                <span className="ai-chat-eyebrow"><Sparkles size={13} />{t("HERE TO HELP YOU STAY SAFE")}</span>
+                <div className="ai-chat-welcome-mascot">
+                  <img src="/resq-ai-mascot.png" alt="" />
+                </div>
+                <span className="ai-chat-eyebrow">
+                  <Sparkles size={13} />
+                  {t("HERE TO HELP YOU STAY SAFE")}
+                </span>
                 <b>{t("Hi, I'm ResQ AI")}</b>
-                <span className="ai-chat-welcome-copy">{t("Ask about safety, healthcare, evacuation, or using ResQ Ko.")}</span>
+                <span className="ai-chat-welcome-copy">
+                  {t("Ask about safety, healthcare, evacuation, or using ResQ Ko.")}
+                </span>
                 <div className="ai-chat-suggestions" aria-label={t("Suggested questions")}>
                   {suggestedQuestions.map(({ label, prompt }) => (
-                    <button key={prompt} type="button" onClick={() => askQuestion(prompt)} disabled={loading}>
-                      {label}<ArrowUpRight size={15} aria-hidden="true" />
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => askQuestion(prompt)}
+                      disabled={loading}
+                    >
+                      {label}
+                      <ArrowUpRight size={15} aria-hidden="true" />
                     </button>
                   ))}
                 </div>
               </div>
-            ) : messages.map((item, index) => (
-              <div className={`ai-chat-message-row ${item.role}`} key={index}>
-                {item.role === "assistant" && <img className="ai-chat-message-avatar" src="/resq-ai-mascot.png" alt="" />}
-                <div className={`ai-chat-message ${item.role}${item.isError ? " error" : ""}`}>
-                  {item.text}
-                  {item.retryText && (
-                    <button
-                      type="button"
-                      className="ai-chat-retry"
-                      onClick={() => requestReply(item.retryText, index)}
-                      disabled={loading}
-                    >
-                      <RefreshCw size={14} />
-                      {t("Try again")}
-                    </button>
+            ) : (
+              messages.map((item, index) => (
+                <div className={`ai-chat-message-row ${item.role}`} key={index}>
+                  {item.role === "assistant" && (
+                    <img className="ai-chat-message-avatar" src="/resq-ai-mascot.png" alt="" />
                   )}
+                  <div className={`ai-chat-message ${item.role}${item.isError ? " error" : ""}`}>
+                    {item.text}
+                    {item.retryText && (
+                      <button
+                        type="button"
+                        className="ai-chat-retry"
+                        onClick={() => requestReply(item.retryText, index)}
+                        disabled={loading}
+                      >
+                        <RefreshCw size={14} />
+                        {t("Try again")}
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
             {loading && (
               <div className="ai-chat-message-row assistant">
                 <img className="ai-chat-message-avatar" src="/resq-ai-mascot.png" alt="" />
-                <div className="ai-chat-message assistant ai-chat-typing" role="status" aria-label={t("Thinking…")}>
-                  <i /><i /><i />
+                <div
+                  className="ai-chat-message assistant ai-chat-typing"
+                  role="status"
+                  aria-label={t("Thinking…")}
+                >
+                  <i />
+                  <i />
+                  <i />
                 </div>
               </div>
             )}
@@ -126,9 +161,19 @@ export default function AIChatWidget() {
               maxLength={2000}
               aria-label={t("Message ResQ AI")}
             />
-            <button type="submit" disabled={!message.trim() || loading} aria-label={t("Send message")}><Send size={17} /></button>
+            <button
+              type="submit"
+              disabled={!message.trim() || loading}
+              aria-label={t("Send message")}
+            >
+              <Send size={17} />
+            </button>
           </form>
-          <small className="ai-chat-disclaimer">{t("Not a substitute for professional care. Call 911 for life-threatening emergencies.")}</small>
+          <small className="ai-chat-disclaimer">
+            {t(
+              "Not a substitute for professional care. Call 911 for life-threatening emergencies.",
+            )}
+          </small>
         </section>
       )}
       <button
